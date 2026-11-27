@@ -64,8 +64,8 @@ Không dùng các khuôn quen thuộc không mang thông tin:
 - Script font (`font-script`) chỉ cho logo và slogan thật "Đẹp hơn mỗi ngày"; icon chỉ khi mang nghĩa (điện thoại, Zalo, bản đồ…), không gắn icon trang trí cạnh mọi tiêu đề.
 
 ### 4.1c Bố cục đã chốt theo ảnh mẫu của khách (không tự ý đổi)
-- **Header** 2 trạng thái (`Header.tsx`): trong Hero → `position: absolute` (cuộn theo Hero, không đè chữ), nền trong suốt, KHÔNG viền, logo sát trái + menu ngay sau logo, ẩn nút "Đặt lịch ngay", desktop cách đỉnh 16px thẳng hàng mép trên ảnh ghép. Ra khỏi Hero → `fixed`, nền trắng + viền hồng, trượt xuống (`.header-slide-in`), menu trượt ra giữa, nút đặt lịch hiện lại. Trạng thái xác định bằng IntersectionObserver trên `#hero`.
-- **Hero**: trái = tiêu đề 2 tầng ("Đẹp hơn mỗi ngày cùng" / "Oanh Thư") + mô tả + nút có vòng mũi tên; phải = 1 ảnh thật cắt thành mảnh ghép (lưới 10×10, `clip-path`, chỉ animate opacity).
+- **Header** 2 trạng thái (`Header.tsx`): trong Hero → `position: absolute` (cuộn theo Hero, không đè chữ), nền trong suốt, KHÔNG viền, logo sát trái + menu ngay sau logo, ẩn nút "Đặt lịch ngay", desktop cách đỉnh 16px thẳng hàng mép trên ảnh ghép. Ra khỏi Hero → `fixed`, nền trắng + viền hồng, trượt xuống (`.header-slide-in`), menu trượt ra giữa, nút đặt lịch hiện lại. Trạng thái xác định bằng IntersectionObserver trên `#hero`. Menu mobile mở → header cao `100dvh` (nở chiều cao, không trượt khi mở từ Hero), nền trắng đặc, khoá cuộn trang (khoá cả `<html>` lẫn `<body>`), menu dài thì cuộn bên trong; Esc / bấm mục menu / nới màn ≥ lg thì đóng.
+- **Hero**: trái = tiêu đề 2 tầng ("Đẹp hơn mỗi ngày cùng" / "Oanh Thư") + mô tả + nút có vòng mũi tên; phải = 1 ảnh thật cắt thành mảnh ghép (lưới 10×10, `clip-path`, chỉ animate opacity). Tiêu đề dùng `FoldText` (React Bits, `components/ui/FoldText.jsx`, khách yêu cầu): gập-mở từng chữ khi tải + nghiêng nhẹ khi chuột lại gần; cỡ/độ đậm/giãn chữ kế thừa từ span bao ngoài (`INHERIT_TYPE`), chuỗi tiếng Việt `normalize('NFC')`.
 - **Giới thiệu**: ảnh lớn nửa TRÁI (phải khác ảnh Hero – hiện dùng `cham-soc-da-ao-xanh.jpg`), nửa phải là tiêu đề cực lớn "VỀ / TIỆM" + nút viền cạnh dòng 2 (nút nằm ngoài `<h2>`), chữ ký script tên chủ tiệm.
 - **Dịch vụ**: carousel chạy theo cuộn (`ServicesCarousel.tsx`, section cao + sticky); tiêu đề trái trên, nội dung thẻ đang chọn phải trên; thẻ phụ xoay 3D (`cardStyle`) cạnh ngoài cao hơn.
 - **Bảng giá**: poster – banner ảnh tối + "BẢNG GIÁ", tab giữ nguyên cơ chế, dải ribbon tiêu đề nhóm. Chỉ 1 cột giá (dữ liệu chỉ có 1 mức) – không bịa thêm cột giá trải nghiệm/liệu trình.
@@ -97,7 +97,7 @@ Không dùng các khuôn quen thuộc không mang thông tin:
 - **Không để 1 chữ rớt xuống dòng cuối** ở mọi màn hình: mọi đoạn văn/tiêu đề lấy từ dữ liệu phải bọc `nb()` (`lib/text.ts`); CSS toàn cục đã bật `text-wrap: balance` (tiêu đề) và `pretty` (đoạn văn). Nút bấm dùng `whitespace-nowrap`. Dấu "–" không được đứng đầu dòng (`nb()` tự xử lý).
 - Hero luôn vừa đúng 1 màn hình (`min-h-svh`, desktop `h-svh`).
 - Mobile-first. Kiểm tra ở 360 / 390 / 768 / 1280px. Không cuộn ngang. Vùng bấm ≥ 44px. Chữ thân ≥ 16px trên mobile.
-- Chuyển động: chỉ MỘT khoảnh khắc vào trang (`.hero-in` ở Hero) + phản hồi tương tác (hover đổi màu 200ms, nhấn thu nhẹ 100ms, `.lightbox-fade`, `.success-pop`). Không hiệu ứng trồi lên khi cuộn cho từng section, không vòng sóng nhấp nháy liên tục. Tôn trọng `prefers-reduced-motion`. Không thêm thư viện animation.
+- Chuyển động: chỉ MỘT khoảnh khắc vào trang (`.hero-in` ở Hero) + phản hồi tương tác (hover đổi màu 200ms, nhấn thu nhẹ 100ms, `.lightbox-fade`, `.success-pop`). Không hiệu ứng trồi lên khi cuộn cho từng section, không vòng sóng nhấp nháy liên tục. Tôn trọng `prefers-reduced-motion`. Không thêm thư viện animation – ngoại lệ duy nhất khách yêu cầu: `gsap` cho `FoldText` ở tiêu đề Hero (không dùng gsap ở nơi khác).
 - Tương phản chữ/nền đạt WCAG AA (cẩn thận chữ trắng trên hồng nhạt).
 
 ## 5. Kỹ thuật

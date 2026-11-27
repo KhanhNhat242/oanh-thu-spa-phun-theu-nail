@@ -33,11 +33,24 @@ export default function Header() {
     return () => io.disconnect()
   }, [])
 
+  // Menu mobile mở → khoá cuộn trang (khoá cả <html> vì iOS Safari bỏ qua overflow trên <body>),
+  // Esc để đóng, màn hình nới ra ≥ lg (menu mobile ẩn) thì tự đóng để không kẹt khoá cuộn.
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    if (!open) return
+    const root = document.documentElement
+    root.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onMq = () => mq.matches && setOpen(false)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    mq.addEventListener('change', onMq)
+    return () => {
+      root.style.overflow = ''
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+      mq.removeEventListener('change', onMq)
+    }
   }, [open])
 
   const solid = !inHero || open
@@ -48,11 +61,15 @@ export default function Header() {
   return (
     <header
       data-in-hero={inHero}
-      className={`inset-x-0 z-50 border-b transition-[background-color,border-color,box-shadow] ${ease} ${
-        solid ? 'border-pink/60 bg-white/95 shadow-soft backdrop-blur-md' : 'border-transparent bg-transparent'
-      } ${docked ? 'absolute top-0 lg:top-4' : 'header-slide-in fixed top-0'}`}
+      // Mobile: chiều cao chuyển 69px (thanh) ↔ 100dvh (menu mở toàn màn hình); desktop luôn auto
+      className={`inset-x-0 z-50 flex flex-col overflow-hidden border-b transition-[background-color,border-color,box-shadow,height] ${ease} lg:h-auto lg:overflow-visible ${
+        open ? 'h-dvh' : 'h-[69px]'
+      } ${solid ? `border-pink/60 shadow-soft backdrop-blur-md ${open ? 'bg-white' : 'bg-white/95'}` : 'border-transparent bg-transparent'} ${
+        // Mở menu ngay trong Hero: chỉ cố định + nở chiều cao, không trượt xuống (2 chuyển động chồng nhau gây giật)
+        docked ? 'absolute top-0 lg:top-4' : `fixed top-0 ${inHero ? '' : 'header-slide-in'}`
+      }`}
     >
-      <div className="relative mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[76px] lg:px-8">
+      <div className="relative mx-auto flex h-[68px] w-full max-w-[1200px] shrink-0 items-center justify-between gap-4 px-4 sm:px-6 lg:h-[76px] lg:px-8">
         {/* Logo: luôn sát trái */}
         <a href="#" aria-label={`${site.name} – về đầu trang`} className="shrink-0 pt-2">
           <Logo />
@@ -104,14 +121,15 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Menu mobile */}
+      {/* Menu mobile – lấp phần còn lại của màn hình; màn thấp thì cuộn bên trong menu (không cuộn trang) */}
       <div
         id="mobile-menu"
-        className={`overflow-hidden transition-[max-height,opacity] duration-400 lg:hidden ${
-          open ? 'max-h-[480px] opacity-100' : 'pointer-events-none max-h-0 opacity-0'
+        inert={!open}
+        className={`min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white transition-opacity duration-300 lg:hidden ${
+          open ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
-        <nav aria-label="Menu di động" className="border-t border-pink/60 bg-white px-4 pt-2 pb-5">
+        <nav aria-label="Menu di động" className="border-t border-pink/60 px-4 pt-2 pb-[max(20px,env(safe-area-inset-bottom))]">
           <ul>
             {navItems.map((item) => (
               <li key={item.href}>

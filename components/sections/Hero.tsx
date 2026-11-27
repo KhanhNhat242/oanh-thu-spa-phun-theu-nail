@@ -1,12 +1,40 @@
 import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import BookButton from '@/components/ui/BookButton'
+import FoldText from '@/components/ui/FoldText'
 import { ArrowUpRightIcon } from '@/components/ui/icons'
 import { heroImage } from '@/data/gallery'
 import { site } from '@/data/site'
 import { nb } from '@/lib/text'
 
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
+
+/** Cấu hình FoldText theo yêu cầu khách (trigger scroll: Hero đã trong khung nhìn nên chạy ngay khi tải) */
+const FOLD = {
+  foldStyle: 'paper',
+  splitBy: 'char',
+  hinge: 'top',
+  trigger: 'scroll',
+  foldAngle: 92,
+  duration: 0.65,
+  stagger: 0.045,
+  staggerFrom: 'start',
+  ease: 'power3.out',
+  loopDelay: 1.4,
+  hoverRefold: true,
+  refoldRadius: 140,
+  refoldAngle: 45,
+  perspective: 700,
+  creaseShading: 0.55,
+} as const
+
+/** FoldText mặc định ép cỡ/độ đậm/giãn dòng riêng – cho kế thừa để giữ typography của Hero */
+const INHERIT_TYPE = {
+  '--fold-text-font-size': 'inherit',
+  '--fold-text-font-weight': 'inherit',
+  lineHeight: 'inherit',
+  letterSpacing: 'inherit',
+} as CSSProperties
 
 /**
  * Mảnh ghép ảnh: lưới 10×10, mỗi ô = [cột bắt đầu, số cột, hàng bắt đầu, số hàng].
@@ -77,10 +105,13 @@ export default function Hero() {
       <div className="mx-auto grid w-full max-w-[1200px] flex-1 grid-cols-1 grid-rows-[auto_minmax(200px,1fr)] [@media(max-height:700px)]:grid-rows-[auto_minmax(140px,1fr)] gap-6 px-4 pt-[88px] pb-8 [@media(max-height:700px)]:gap-4 [@media(max-height:700px)]:pb-5 sm:px-6 sm:pt-[100px] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-x-14 lg:gap-y-8 lg:px-8 lg:pt-[112px] lg:pb-12">
         {/* Khối chữ */}
         <div className="flex flex-col items-start lg:justify-center">
-          <h1 className="hero-in font-heading text-ink" style={d(0)}>
-            <span className="block text-[26px] leading-tight font-normal sm:text-[34px] lg:text-[40px]">Đẹp hơn mỗi ngày cùng</span>
+          {/* Tiêu đề gập-mở từng chữ (FoldText – React Bits); cỡ/độ đậm/giãn chữ kế thừa từ span bao ngoài */}
+          <h1 className="font-heading text-ink">
+            <span className="block text-[26px] leading-tight font-normal sm:text-[34px] lg:text-[40px]">
+              <FoldText text={'Đẹp hơn mỗi ngày cùng'.normalize('NFC')} {...FOLD} style={INHERIT_TYPE} />
+            </span>
             <span className="mt-1 block text-[56px] leading-[1] font-medium tracking-[-0.01em] text-rose-deep sm:text-[76px] lg:text-[92px]">
-              Oanh&nbsp;Thư
+              <FoldText text={'Oanh Thư'.normalize('NFC')} {...FOLD} delay={0.55} style={INHERIT_TYPE} />
             </span>
           </h1>
 

@@ -156,3 +156,4 @@ Header (logo + menu + nút Đặt lịch) → Hero → Giới thiệu/USP → D�
 | 27/11/2026 | Dev | Gắn 2 ảnh khách gửi cho thẻ Dịch vụ 4 và 5 (nhãn "Ảnh minh hoạ"); thử tạo ảnh AI qua Pollinations miễn phí nhưng chất lượng kém (ngón tay biến dạng, có watermark) nên không dùng |
 | 27/11/2026 | Dev | Ưu đãi: phiếu kiểu danh thiếp chia 2 cột; khách chọn giữ 2 ưu đãi ("Lần đầu trải nghiệm", "Đi cùng hội bạn"). Giới thiệu: đổi ảnh khác Hero (928837648, đã cắt bỏ ảnh chèn + sticker), ảnh sang trái, chữ sang phải |
 | 27/11/2026 | Dev | Ưu đãi: phiếu sau thành tấm liền (bỏ cuống/nét đứt); hover → phiếu chi tiết bay ra giữa màn hình kèm nền tối |
+| 27/11/2026 | Dev | Ưu đãi: phiếu nổi bồng bềnh rõ hơn (16px, ±1,2°, 2 tấm lệch nhịp), rời chuột đóng ngay. Hero: tiêu đề dùng hiệu ứng FoldText (React Bits) theo yêu cầu khách → thêm dependency `gsap` (ngoại lệ rule "không thêm thư viện animation"). Header mobile: menu mở phủ toàn màn hình + khoá cuộn trang |

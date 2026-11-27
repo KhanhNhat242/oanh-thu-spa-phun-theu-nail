@@ -100,15 +100,17 @@ export default function VoucherCard({ promo, index }: { promo: Promotion; index:
   useEffect(() => () => clearTimers(), [])
 
   const reduce = 'motion-reduce:!transition-none'
-  // Nhịp nổi: cùng nhịp cho 2 phiếu trong 1 cặp, lệch pha giữa các cặp
+  // Nhịp nổi: lệch pha giữa các cặp (phiếu sau còn trễ thêm, xem backStyle)
   const float = { '--float-delay': `${-index * 2.6}s`, '--float-dur': `${6 + index * 0.8}s` } as CSSProperties
   const ms = open ? OPEN_MS : CLOSE_MS
   // Khi đóng: hạ z-index ngay khi bay về xong (CLOSE_MS) để phiếu không chui xuống dưới giữa chừng
-  const backStyle: CSSProperties = {
+  const backStyle = {
     ...float,
+    // Phiếu sau trễ nhịp ~1/5 chu kỳ so với phiếu trước → 2 tấm dập dềnh như 2 vật nổi riêng
+    '--float-delay': `${-index * 2.6 - 1.3}s`,
     transform: target,
     transition: `transform ${ms}ms ${EASE}, box-shadow ${ms}ms ${EASE}, z-index 0ms linear ${open ? 0 : CLOSE_MS}ms`,
-  }
+  } as CSSProperties
 
   return (
     <div data-open={open} className="pt-5 pr-5">
