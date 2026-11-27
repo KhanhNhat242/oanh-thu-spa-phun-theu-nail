@@ -1,0 +1,281 @@
+@layer theme, base, antd, components, utilities;
+
+@import "tailwindcss";
+
+/*
+ * ===== Design tokens (nguồn duy nhất cho màu) =====
+ * Style: Soft UI Evolution + Conversion-Optimized (không gây áp lực) + Bento (Dịch vụ)
+ *        + Micro-interactions + Accessible & Ethical. Tương phản đã đo (WCAG):
+ *   rose  #C2416C  nền nút CTA – chữ trắng 4.92
+ *   rose-deep #B03A62 chữ nhấn/giá/hover – 5.79 trên trắng, 5.22 trên blush, 4.77 trên blush-strong
+ *   ink   #3A2A30  chữ chính – 12.19 trên blush
+ *   muted #7A6168  chữ phụ – 5.62 trên trắng, 5.07 trên blush, 4.63 trên blush-strong
+ *   pink  #F4B6C8  CHỈ trang trí (1.7 trên trắng) – không dùng cho chữ / icon mang nghĩa
+ *   field #A3808D  viền ô nhập liệu – 3.48 trên trắng (đạt 3:1 non-text)
+ */
+@theme {
+  --color-white: #ffffff;
+  --color-blush: #fdf0f4; /* nền section xen kẽ, card */
+  --color-blush-strong: #fbe3eb; /* dải nền Ưu đãi */
+  --color-pink: #f4b6c8; /* hoạ tiết, viền, nền badge */
+  --color-rose: #c2416c; /* nền nút CTA */
+  --color-rose-deep: #b03a62; /* chữ nhấn, giá, hover */
+  --color-ink: #3a2a30; /* chữ chính */
+  --color-muted: #7a6168; /* chữ phụ */
+  --color-field: #a3808d; /* viền ô nhập liệu */
+  --color-gold: #c9a26b; /* điểm xuyết trang trí (vương miện logo) */
+  --color-zalo: #0068ff; /* màu nhận diện Zalo – chữ trắng 4.75 */
+  --color-messenger: #a033ff; /* màu nhận diện Messenger – chữ trắng 4.76 */
+
+  /* Soft UI: bóng nhiều lớp, mềm nhưng rõ hơn neumorphism */
+  --shadow-soft: 0 1px 2px rgba(58, 42, 48, 0.04), 0 8px 24px rgba(194, 65, 108, 0.08);
+  --shadow-lift: 0 2px 6px rgba(58, 42, 48, 0.05), 0 18px 40px rgba(194, 65, 108, 0.14);
+
+  --radius-card: 16px;
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-heading-face);
+  --font-script: var(--font-script-face);
+}
+
+/* ===== Base ===== */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  /* Chặn tràn ngang – dùng clip để không làm hỏng position: sticky */
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * KHÔNG đặt màu viền mặc định kiểu `* { border-color }`: với Tailwind v4 + Turbopack, CSS viết tay trong file này
+ * (kể cả bọc @layer base) được xuất NGOÀI layer → luôn thắng utility (vd. đè `border-transparent` của header).
+ * Mọi viền phải ghi màu tường minh: border-pink/60, divide-pink/60, border-rose…
+ */
+
+/*
+ * Accessible & Ethical: vòng focus 3px luôn thấy rõ khi dùng bàn phím.
+ * Không ép border-radius (outline tự bám theo bo góc của chính phần tử).
+ */
+:where(a, button, [role='tab'], summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--color-rose-deep);
+  outline-offset: 2px;
+}
+
+/* Link bỏ qua tới nội dung chính – chỉ hiện khi focus bằng bàn phím */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 600;
+  transform: translateY(-160%);
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Không để 1 chữ đứng một mình ở dòng cuối (kết hợp helper nb() trong lib/text.ts) */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p,
+li,
+dd,
+dt,
+figcaption,
+blockquote,
+label {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-pink);
+  color: var(--color-ink);
+}
+
+/* Hero dùng animation CSS (không chờ JS) để không làm chậm LCP */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-in {
+  animation: hero-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/*
+ * Phiếu ưu đãi "nổi bồng bềnh trên mặt nước": nhấp nhô + lắc nhẹ.
+ * Dùng thuộc tính `translate`/`rotate` RIÊNG (không phải `transform`) để cộng dồn với transform bay ra giữa màn hình.
+ */
+@keyframes float-water {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -0.6deg;
+  }
+
+  30% {
+    translate: 0 -6px;
+    rotate: 0.3deg;
+  }
+
+  55% {
+    translate: 0 -9px;
+    rotate: 0.6deg;
+  }
+
+  80% {
+    translate: 0 -3px;
+    rotate: -0.2deg;
+  }
+}
+
+.float-water {
+  animation: float-water var(--float-dur, 6s) ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
+/* Header trượt xuống khi chuyển sang trạng thái cố định (ra khỏi Hero) */
+@keyframes header-slide-in {
+  from {
+    transform: translateY(-100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+.header-slide-in {
+  animation: header-slide-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/*
+ * Mảnh ghép ảnh Hero: CHỈ animate opacity.
+ * Không dùng transform/filter trên ô vì sẽ biến ô thành khối chứa ảnh → các mảnh lệch nhau khi đang chạy.
+ */
+@keyframes tile-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-tile {
+  animation: tile-in 0.7s ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.lightbox-fade {
+  animation: lightbox-fade 0.3s ease-out;
+}
+
+/* ===== Thẻ voucher răng cưa ===== */
+.voucher {
+  --notch: 13px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+/* Thanh cuộn ngang gọn cho tab / carousel trên mobile */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Micro-interaction: dấu tích "nảy" nhẹ khi đặt lịch thành công */
+@keyframes success-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.success-pop {
+  animation: success-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ===== Tinh chỉnh antd cho đồng bộ thương hiệu ===== */
+.booking-form .ant-form-item-label > label {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.booking-form .ant-picker,
+.booking-form .ant-select {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-in,
+  .hero-tile,
+  .float-water,
+  .header-slide-in,
+  .lightbox-fade,
+  .success-pop {
+    animation: none;
+  }
+}

@@ -1,0 +1,142 @@
+@AGENTS.md
+@docs/REQUIREMENTS.md
+
+# RULES — Website demo OANH THƯ Spa-Phun Thêu-Nail
+
+Các rule dưới đây **bắt buộc** cho mọi thay đổi trong repo (code, nội dung, ảnh, config).
+Khi rule mâu thuẫn với yêu cầu mới: dừng lại, hỏi, rồi cập nhật `docs/REQUIREMENTS.md` + file này trước khi code.
+
+## 0. Trước khi làm bất cứ việc gì
+1. Đọc `docs/REQUIREMENTS.md`. Mọi tính năng/nội dung phải truy được về một mục trong đó (F1–F7, mục 5, mục 6...).
+2. Next.js trong repo là **16.4.6** (có breaking changes so với kiến thức cũ). Trước khi dùng API nào của Next, đọc guide tương ứng trong `node_modules/next/dist/docs/` (vd. `01-app/01-getting-started/08-caching.md`, `12-images.md`, `13-fonts.md`, `14-metadata-and-og-images.md`). Không đoán API.
+3. Kiểm tra code hiện có để tái sử dụng — không tạo component/hàm trùng chức năng.
+
+## 1. Phạm vi
+- **Bắt buộc**: đủ 7 chức năng F1–F7, đủ 5 nhóm dịch vụ đúng tên & đúng thứ tự, đủ 3 USP.
+- **Không làm**: giỏ hàng, thanh toán, đăng nhập/tài khoản, đa ngôn ngữ, trang admin, blog — trừ khi `REQUIREMENTS.md` được cập nhật.
+- Tính năng ngoài phiếu: chỉ thêm khi F1–F7 đã xong, và đánh dấu "(ngoài phiếu)" trong `REQUIREMENTS.md`.
+
+## 2. Nội dung — trung thực tuyệt đối
+- **Không bịa** thông tin có thể kiểm chứng: số năm kinh nghiệm, số khách, chứng chỉ, giải thưởng, tên/ảnh khách hàng, đánh giá sao, địa chỉ cụ thể.
+- **Không** dùng tuyên bố tuyệt đối/y khoa cho dịch vụ thẩm mỹ: "100% không đau", "vĩnh viễn", "trị dứt điểm mụn", "cam kết hiệu quả tuyệt đối", "an toàn tuyệt đối".
+- **Không** gắn nhãn "trước/sau" cho ảnh không phải trước/sau thật. Không ghép/chỉnh ảnh để tạo hiệu ứng trước/sau.
+- Mọi dữ liệu giả định (giá, giờ mở cửa, ưu đãi, địa chỉ...) phải:
+  - nằm trong thư mục `data/` (không hard-code trong JSX),
+  - có comment `// DEMO: chờ tiệm xác nhận`,
+  - được liệt kê trong mục 10 của `REQUIREMENTS.md`.
+- Thông tin liên hệ (tên, SĐT, link FB/Zalo/Messenger/Maps) chỉ khai báo **một lần** trong `data/site.ts` và import ở mọi nơi. Giá trị phải khớp 100% mục 2 của `REQUIREMENTS.md`.
+- Danh sách dịch vụ chỉ khai báo **một lần** (`data/services.ts`) và dùng chung cho: section Dịch vụ, Bảng giá, select trong form Đặt lịch.
+
+## 3. Ngôn ngữ & giọng văn
+- 100% tiếng Việt có dấu, chuẩn chính tả. Không để sót chữ tiếng Anh trên UI (kể cả placeholder, thông báo lỗi antd → dùng locale `vi_VN` của antd).
+- `<html lang="vi">`. Metadata (title, description, Open Graph) bằng tiếng Việt, nhắc "Vũng Tàu".
+- Giọng văn nhẹ nhàng, gần gũi, nữ tính; câu ngắn; xưng hô nhất quán trong toàn site (chọn một: "chị em"/"bạn" — không trộn).
+- Tên thương hiệu viết đúng: **OANH THƯ Spa-Phun Thêu-Nail**. Địa danh: **Vũng Tàu, TP. Hồ Chí Minh**.
+- Định dạng: SĐT `0765 876 999`, ngày `dd/mm/yyyy`, giờ `HH:mm`, tiền `150.000đ`.
+
+## 4. Thiết kế
+- Màu chủ đạo **trắng + hồng** (theo ghế trắng, ghế đỏ hồng của tiệm). Khai báo màu một lần dưới dạng token trong `app/globals.css` (`@theme`) và đồng bộ sang `ConfigProvider` của antd (`colorPrimary`...). Không hard-code mã màu rải rác trong component.
+- Xoá dấu vết dự án cũ: màu be `#EFE8DC`, `.glass-panel` tông be, title "Booking Homestay", nội dung template create-next-app.
+- **Không** bật dark mode tự động theo hệ thống (bỏ override `prefers-color-scheme: dark`) — thương hiệu là nền trắng-hồng.
+- Font phải hỗ trợ tiếng Việt: dùng `next/font/google` với `subsets: ['latin', 'vietnamese']`. Bộ font cố định: **Playfair Display** (tiêu đề, `font-heading`) + **Be Vietnam Pro** (thân, `font-sans`) + **Dancing Script** (`font-script`, CHỈ cho logo chữ và câu nhấn ngắn ≤ 6 chữ). Không thêm font khác.
+### 4.1 Hệ style (đã chốt – áp dụng cho mọi section mới)
+| Vai trò | Style | Áp dụng |
+|---|---|---|
+| Chính | **Soft UI Evolution** | Nền trắng, khối blush, thẻ bo 16–20px, bóng mềm nhiều lớp (`shadow-soft` / `shadow-lift`), chuyển động 200–300ms |
+| Chính | **Conversion-Optimized** (bản không gây áp lực) | Mỗi section có lối đặt lịch (CTA). **Cấm**: đếm ngược, "chỉ còn X suất", màu cảnh báo khẩn cấp, số liệu khan hiếm. Ưu đãi DEMO không được tạo cảm giác khan hiếm giả; USP "khách đông dịp lễ" chỉ dùng câu nhẹ "nên đặt lịch sớm" |
+| Bổ trợ | **Bento Box Grid** | Chỉ cho section Dịch vụ: nhóm 1 là ô lớn (cao 2 hàng), desktop 3 cột → tablet 2 → mobile 1 (ô nhỏ thành thẻ ngang) |
+| Mượn một phần | **Trust & Authority** | Chỉ mượn bố cục so sánh Trước/Sau (2 nửa + tay nắm giữa). Không dùng chứng chỉ, huy hiệu, số liệu uy tín |
+| Bổ trợ | **Micro-interactions** | Phản hồi nhấn `active:scale-[0.97]` 100ms, hover 150–200ms, tab bảng giá, `hasFeedback` khi nhập SĐT, trạng thái "Đang gửi…", "Đã sao chép", dấu tích `.success-pop` |
+| Nền tảng | **Accessible & Ethical** | Chữ nội dung ≥ 16px (nhãn phụ ≥ 13px), vùng chạm ≥ 44px, focus 3px `rose-deep`, link "Bỏ qua tới nội dung chính", `prefers-reduced-motion`, popup trả focus đúng chỗ |
+
+**Style bị loại** (không dùng dù có màu hồng): Claymorphism (quá trẻ con, không hợp thủ thuật có dùng kim), Y2K / Memphis / Gen Z Chaos / Vaporwave (chói, hỗn loạn), Glassmorphism / Aurora (rủi ro tương phản, nặng), Neumorphism (tương phản thấp), Nature Distilled (be/nâu – trái yêu cầu), Minimalism lạnh (trái USP "gần gũi").
+
+### 4.1b Chống "AI slop" (bắt buộc – kiểm bằng ảnh chụp thật trước khi báo xong)
+Không dùng các khuôn quen thuộc không mang thông tin:
+- **Eyebrow lặp tiêu đề** ("— Về tiệm —" trên "Tiệm nhỏ xinh…"). Tiêu đề section dùng `SectionHeading`: căn trái, desktop chia 2 cột (tiêu đề | mô tả). Không căn giữa mọi section theo cùng một khuôn.
+- **Hàng 3 thẻ icon + tiêu đề + đoạn văn bằng nhau**, số "01 02 03" mờ không thể hiện thứ tự thật. Ưu tiên ảnh thật + danh sách có đường kẻ (`dl`/`ol` + `divide-y`). Chỉ đánh số khi là quy trình thật (vd. 3 bước đặt lịch).
+- **Hoạ tiết lấp chỗ**: lưới chấm, đốm mờ (blur blob), sparkle bay, gạch chân nguệch ngoạc, chip nổi đè ảnh, viền lệch sau ảnh, icon chuột cuộn, quầng sáng màu quanh nút (`glow`), nút "nảy lên" khi hover.
+- **Hình minh hoạ thay nội dung thật** (vòng tròn + icon + sparkle thay cho ảnh). Không có ảnh đạt chuẩn → trình bày bằng chữ + hạng mục thật lấy từ phiếu.
+- **Control giả**: thứ trông như bấm/kéo được nhưng không có chức năng (vd. tay nắm "‹›" giữa ảnh Trước/Sau tĩnh).
+- **Nhiều khung trống**: thiếu ảnh thì nói 1 lần bằng chữ, không bày 3–4 khung placeholder giống nhau.
+- **Nhiều nút chính giống hệt nhau cạnh nhau**: trong danh sách thẻ dùng `btnSoft`; `btnPrimary` dành cho hành động chính của khối.
+- **Chú thích ảnh suy diễn**: không ghi "chủ tiệm" cho người trong ảnh khi chưa xác minh — dùng "Ảnh thật tại tiệm".
+- Script font (`font-script`) chỉ cho logo và slogan thật "Đẹp hơn mỗi ngày"; icon chỉ khi mang nghĩa (điện thoại, Zalo, bản đồ…), không gắn icon trang trí cạnh mọi tiêu đề.
+
+### 4.1c Bố cục đã chốt theo ảnh mẫu của khách (không tự ý đổi)
+- **Header** 2 trạng thái (`Header.tsx`): trong Hero → `position: absolute` (cuộn theo Hero, không đè chữ), nền trong suốt, KHÔNG viền, logo sát trái + menu ngay sau logo, ẩn nút "Đặt lịch ngay", desktop cách đỉnh 16px thẳng hàng mép trên ảnh ghép. Ra khỏi Hero → `fixed`, nền trắng + viền hồng, trượt xuống (`.header-slide-in`), menu trượt ra giữa, nút đặt lịch hiện lại. Trạng thái xác định bằng IntersectionObserver trên `#hero`.
+- **Hero**: trái = tiêu đề 2 tầng ("Đẹp hơn mỗi ngày cùng" / "Oanh Thư") + mô tả + nút có vòng mũi tên; phải = 1 ảnh thật cắt thành mảnh ghép (lưới 10×10, `clip-path`, chỉ animate opacity).
+- **Giới thiệu**: ảnh lớn nửa TRÁI (phải khác ảnh Hero – hiện dùng `cham-soc-da-ao-xanh.jpg`), nửa phải là tiêu đề cực lớn "VỀ / TIỆM" + nút viền cạnh dòng 2 (nút nằm ngoài `<h2>`), chữ ký script tên chủ tiệm.
+- **Dịch vụ**: carousel chạy theo cuộn (`ServicesCarousel.tsx`, section cao + sticky); tiêu đề trái trên, nội dung thẻ đang chọn phải trên; thẻ phụ xoay 3D (`cardStyle`) cạnh ngoài cao hơn.
+- **Bảng giá**: poster – banner ảnh tối + "BẢNG GIÁ", tab giữ nguyên cơ chế, dải ribbon tiêu đề nhóm. Chỉ 1 cột giá (dữ liệu chỉ có 1 mức) – không bịa thêm cột giá trải nghiệm/liệu trình.
+- **Ưu đãi**: các cặp phiếu kiểu danh thiếp (hiện 2 – khách chọn; nếu thêm thì giữ số chẵn), lưới 2 cột bằng nhau (mobile 1 cột) (`VoucherCard.tsx`). Phiếu trước: tỉ lệ ~1.7:1, logo mini, giá trị ưu đãi, hàng liên hệ ở đáy, dải hoạ tiết hình học. Phiếu sau: tấm LIỀN (không cuống, không nét đứt), nghiêng 3° nhô góc trên phải. Mở (hover giữ ≥150ms / focus bàn phím / chạm) → phiếu sau bay ra CHÍNH GIỮA màn hình + phóng to (≤1.25) + nền tối; đóng NGAY khi chuột ra ngoài cả vùng phiếu gốc lẫn phiếu ở giữa (không hẹn giờ), bấm nền, Esc, cuộn trang; bay ra 550ms, bay về 320ms. Khi chưa mở, cả cặp phiếu nổi bồng bềnh (`.float-water`, animate `translate`/`rotate` riêng – không đặt trên thẻ cha). Ngoại lệ được khách yêu cầu: hoạ tiết hình học và chữ script chỉ dùng trong phiếu này. Chữ trắng trong suốt trên nền rose-deep tối thiểu 90% (5.0:1).
+- **Không gian**: collage tạp chí (lưới 11 cột × 27 hàng 28px), giữ ảnh màu. Ngoại lệ được khách yêu cầu: khung màu lệch sau ảnh và chữ xoay dọc chỉ dùng trong section này.
+- Đặt vị trí lưới bằng utility gốc (`lg:col-start-* lg:col-span-* lg:row-start-* lg:row-span-*`), KHÔNG dùng `lg:[grid-column:…]` kèm `col-span-*` (xung đột thứ tự CSS).
+
+### 4.1d Bẫy CSS đã gặp
+- CSS viết tay trong `app/globals.css` (kể cả bọc `@layer base`) được Tailwind v4 + Turbopack xuất **ngoài layer** → luôn thắng utility. Không viết quy tắc toàn cục đè thuộc tính mà utility cần ghi đè (vd. `* { border-color }`, `border-radius` trong `:focus-visible`). Viền luôn ghi màu tường minh.
+
+### 4.2 Bảng màu (token trong `app/globals.css`, đã đo tương phản WCAG)
+| Token | Mã | Dùng cho | Quy tắc |
+|---|---|---|---|
+| `white` | `#FFFFFF` | Nền chính | |
+| `blush` | `#FDF0F4` | Nền section xen kẽ, nền phụ trong thẻ | |
+| `blush-strong` | `#FBE3EB` | Dải nền Ưu đãi | |
+| `pink` | `#F4B6C8` | Hoạ tiết, viền thẻ, đường kẻ | **CHỈ trang trí** (1.7:1) – cấm dùng cho chữ / icon mang nghĩa |
+| `rose` | `#C2416C` | Nền nút CTA | Chữ trắng 4.92:1 |
+| `rose-deep` | `#B03A62` | Chữ nhấn, giá, icon, hover nút, vòng focus | 5.79 trên trắng, 5.22 trên blush |
+| `ink` | `#3A2A30` | Chữ chính | |
+| `muted` | `#7A6168` | Chữ phụ | 5.62 trên trắng, 5.07 trên blush |
+| `field` | `#A3808D` | Viền ô nhập liệu (antd `colorBorder`) | 3.48:1 (đạt 3:1 non-text) |
+
+- Màu mới phải đo tương phản trước khi dùng: chữ ≥ 4.5:1, viền ô nhập / thành phần UI ≥ 3:1. Hồng tươi kiểu `#E05A87`, `#D94F7A` **không đạt** cho chữ trên nền trắng.
+- Token antd trong `components/providers/AntdProvider.tsx` phải khớp bảng trên (antd không đọc CSS var khi tính màu).
+- Nhịp nền section (giữ nguyên thứ tự): Hero gradient blush→trắng → trắng → blush → trắng → blush → blush-strong (Ưu đãi) → trắng → blush → trắng → blush (Footer). Thêm section mới phải giữ luân phiên trắng ↔ hồng.
+- Class nút dùng chung ở `lib/ui.ts` (`btnPrimary`, `btnSoft`) — không tự viết lại style nút; cần kiểu mới thì thêm vào đây.
+- Khoảng cách: padding dọc section theo bảng định mức (PC 88–112px / mobile 56–72px); tiêu đề → nội dung 32px mobile / 44px desktop (dùng `SectionHeading`); gap thẻ 16–20px mobile / 24px desktop; bo góc thẻ 16–20px. Đoạn mô tả rộng tối đa 560–640px.
+- **Không để 1 chữ rớt xuống dòng cuối** ở mọi màn hình: mọi đoạn văn/tiêu đề lấy từ dữ liệu phải bọc `nb()` (`lib/text.ts`); CSS toàn cục đã bật `text-wrap: balance` (tiêu đề) và `pretty` (đoạn văn). Nút bấm dùng `whitespace-nowrap`. Dấu "–" không được đứng đầu dòng (`nb()` tự xử lý).
+- Hero luôn vừa đúng 1 màn hình (`min-h-svh`, desktop `h-svh`).
+- Mobile-first. Kiểm tra ở 360 / 390 / 768 / 1280px. Không cuộn ngang. Vùng bấm ≥ 44px. Chữ thân ≥ 16px trên mobile.
+- Chuyển động: chỉ MỘT khoảnh khắc vào trang (`.hero-in` ở Hero) + phản hồi tương tác (hover đổi màu 200ms, nhấn thu nhẹ 100ms, `.lightbox-fade`, `.success-pop`). Không hiệu ứng trồi lên khi cuộn cho từng section, không vòng sóng nhấp nháy liên tục. Tôn trọng `prefers-reduced-motion`. Không thêm thư viện animation.
+- Tương phản chữ/nền đạt WCAG AA (cẩn thận chữ trắng trên hồng nhạt).
+
+## 5. Kỹ thuật
+- Stack cố định: **Next.js 16.4.6 App Router + React 19 + TypeScript strict + Tailwind v4 + antd v6** (`@ant-design/nextjs-registry`). Không thêm thư viện UI/CSS khác. Thêm dependency mới phải có lý do rõ ràng.
+- Thứ tự CSS layer giữ nguyên: `@layer theme, base, antd, components, utilities;`.
+- `next.config.ts` đang bật `cacheComponents` + `partialPrefetching` — giữ nguyên; tuân theo mô hình caching mới (đọc `08-caching.md`), không dùng API caching cũ.
+- **Server Component mặc định**. Chỉ thêm `'use client'` ở component lá cần tương tác (form đặt lịch, tab bảng giá, slider trước/sau, lightbox, floating buttons). `app/page.tsx` là Server Component ghép các section — không để `'use client'` ở page/layout.
+- Cấu trúc thư mục:
+  - `app/` — route, layout, `globals.css`
+  - `components/sections/` — mỗi section một file (`Hero.tsx`, `PriceList.tsx`, `Booking.tsx`...)
+  - `components/ui/` — component tái sử dụng
+  - `data/` — `site.ts`, `services.ts`, `prices.ts`, `promotions.ts`, `gallery.ts`
+  - `lib/` — `text.ts` (`nb()`, `formatPrice()`), `ui.ts` (class nút/thẻ dùng chung)
+  - `public/images/site/` — ảnh đã chọn lọc dùng trên web · `public/images/library/` — kho ảnh gốc
+- Ảnh: luôn dùng `next/image`, có `alt` tiếng Việt mô tả đúng nội dung, có `sizes`; chỉ ảnh hero dùng `preload` (Next 16 đã bỏ `priority`). Không truyền `quality` khác 75 (Next 16 chỉ cho phép `[75]`).
+- Thư viện `public/images/library/` (81 ảnh gốc tên ngẫu nhiên từ Facebook) là **kho gốc, không dùng trực tiếp**. Ảnh dùng trên web phải: xem trước → xử lý (xoay/nén ≤1400px bằng `sharp`) → lưu vào `public/images/site/` tên kebab-case có nghĩa → khai báo trong `data/gallery.ts` kèm comment mã ảnh gốc.
+- **Cấm dùng**: ảnh trích camera an ninh (mờ, dính ngày giờ, nút Play), ảnh có sticker che vùng làm/che mặt ở vị trí nổi bật, ảnh mờ vỡ nét, ảnh lộ thông tin cá nhân khách. Nhóm dịch vụ chưa có ảnh đạt chuẩn → dùng thẻ minh hoạ SVG tông hồng, không dùng ảnh mạng/ảnh AI giả làm ảnh tiệm.
+- Trong Client Component, chỉ gọi `new Date()`/`dayjs()` trong event handler, effect hoặc callback (cacheComponents báo lỗi nếu gọi lúc prerender).
+- Liên kết giữa section và form đặt lịch đi qua `requestBooking()` / `BookButton` (`components/ui/BookButton.tsx`) — không tự viết logic cuộn/chọn dịch vụ riêng.
+- Không dùng `<a>` thường cho link nội bộ khi `next/link` phù hợp; link ngoài (`tel:`, Zalo, FB, Maps) dùng `<a>` với `target="_blank" rel="noopener noreferrer"` (trừ `tel:`).
+
+## 6. Đặt lịch (F2) — quy tắc xử lý
+- Bản demo **không có backend/database**, không gửi dữ liệu khách lên dịch vụ bên thứ ba.
+- Validate: họ tên bắt buộc; SĐT VN 10 số bắt đầu bằng 0; dịch vụ bắt buộc (5 nhóm); ngày ≥ hôm nay; giờ trong khung giờ mở cửa (từ `data/site.ts`).
+- Khi submit hợp lệ: hiện xác nhận tóm tắt lịch hẹn + nút **"Gọi xác nhận"** (`tel:`) và **"Nhắn Zalo"**, có nút sao chép nội dung lịch hẹn. Ghi rõ "Tiệm sẽ liên hệ xác nhận".
+- Nút "Đặt lịch" ở Header/Hero/Bảng giá/Dịch vụ đều cuộn tới form; khi bấm từ một dịch vụ cụ thể thì form tự chọn sẵn dịch vụ đó.
+- Muốn nối backend thật (email, Google Sheets, Zalo OA...) → cập nhật `REQUIREMENTS.md` trước.
+
+## 7. SEO & chia sẻ
+- Title dạng: `OANH THƯ Spa-Phun Thêu-Nail | Phun xăm mày môi, chăm sóc da, nail tại Vũng Tàu`.
+- Có Open Graph image (ảnh đẹp nhất của tiệm hoặc logo), favicon từ logo tiệm (thay `favicon.ico` mặc định).
+- JSON-LD `BeautySalon` chỉ chứa thông tin đã xác thực (tên, SĐT, link). Không đưa giá/giờ DEMO vào JSON-LD.
+
+## 8. Kiểm tra trước khi báo xong
+1. `npm run lint` sạch, `npm run build` thành công — không bỏ qua lỗi bằng `eslint-disable`/`@ts-ignore` khi chưa có lý do ghi rõ.
+2. Đi qua checklist **Definition of Done** (mục 8 của `REQUIREMENTS.md`).
+3. Bấm thử mọi link liên hệ trên mobile viewport.
+4. Báo cáo trung thực: cái gì chưa test, cái gì còn DEMO.
+
+## 9. Ghi chép
+- Mỗi lần thay đổi phạm vi/nội dung quan trọng → thêm 1 dòng vào "Nhật ký thay đổi" cuối `REQUIREMENTS.md`.
+- Comment code bằng tiếng Việt, ngắn gọn, chỉ giải thích "tại sao".

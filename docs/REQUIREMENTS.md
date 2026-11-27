@@ -1,0 +1,158 @@
+# YÊU CẦU DỰ ÁN — Website demo OANH THƯ Spa-Phun Thêu-Nail
+
+> Nguồn: **Phiếu Dev 78** (file `oanh-thu-spa-phun-theu-nail.pdf`, 2 trang), do sale ghi.
+> Đây là **nguồn sự thật duy nhất** về nội dung & phạm vi. Mọi thay đổi phạm vi phải cập nhật file này trước (xem mục 9).
+
+---
+
+## 1. Thông tin phiếu
+
+| Trường | Giá trị |
+|---|---|
+| STT phiếu | 78 |
+| Mã DN (file sale) | DN0083 |
+| Sale phụ trách | Khánh Duy |
+| Ngày giao hồ sơ | 26/11/2026 |
+| **Hạn giao demo** | **26/11/2026** (trùng ngày giao hồ sơ → làm gấp) |
+| Ngày gửi khách | _(trống)_ |
+| Phản hồi của khách | _(trống)_ |
+| Ưu tiên (GĐ chọn) | _(trống)_ |
+| Nhắc | _(trống)_ |
+
+**Các ô vàng dev phải điền trên phiếu** (phiếu ghi "3 ô vàng" nhưng thực tế có **4 ô**):
+
+1. Dev phụ trách (chọn tên)
+2. Trạng thái demo (chọn)
+3. Link demo (dán link)
+4. Trạng thái gửi sale (chọn) — chọn **"Xong - chờ sale gửi"** thì phiếu tự đóng.
+
+> Chỉ chọn "Xong - chờ sale gửi" khi demo đã đạt toàn bộ **Definition of Done** ở mục 8.
+
+---
+
+## 2. Thông tin doanh nghiệp
+
+| Trường | Giá trị | Ghi chú khi dùng trên web |
+|---|---|---|
+| Tên doanh nghiệp | **OANH THƯ Spa-Phun Thêu-Nail** | Viết đúng chính tả, giữ "OANH THƯ" in hoa trong logo/brand |
+| Ngành | Spa / Thẩm mỹ / Làm đẹp | |
+| Tỉnh / TP | "Vũng Tàu Hồ Chí Minh" | Từ 01/07/2025 Vũng Tàu thuộc TP. Hồ Chí Minh → hiển thị **"Vũng Tàu, TP. Hồ Chí Minh"**. Địa chỉ số nhà/đường **chưa có** → lấy từ Google Maps, đánh dấu chờ xác nhận |
+| Người liên hệ | Oanh Thư (chủ tiệm, trực tiếp làm) | |
+| SĐT / Zalo | **0765876999** | Hiển thị `0765 876 999`; link gọi `tel:0765876999`; Zalo `https://zalo.me/0765876999` |
+| Facebook Page | https://www.facebook.com/profile.php?id=61595225941960 | Trong PDF link bị ngắt dòng — đây là link đã ghép đầy đủ |
+| Messenger | `https://m.me/61595225941960` | **Suy ra từ ID Facebook, chưa kiểm chứng** — phải test mở được trước khi giao |
+| Google Maps | https://maps.app.goo.gl/v1uZJNQPGzziZNNt5 | Dùng cho nút "Chỉ đường" + iframe bản đồ |
+| Website hiện tại | Không có | |
+| Khách đồng ý xem demo | Có | |
+| Ngôn ngữ | **Tiếng Việt** (chỉ 1 ngôn ngữ) | |
+| Logo (Drive) | https://drive.google.com/drive/u/0/folders/1_h9SAkM6cF3lnEPsz5LvfwY5q1LZKVjT | Cùng 1 thư mục với ảnh tư liệu. Bản local: `public/images/main-logo.jpg`, `public/images/temp-logo.png` |
+| Ảnh / tư liệu (Drive) | (cùng link trên) | Bản local: `public/images/library/` (81 ảnh tải từ Facebook, tên file chưa phân loại) |
+
+---
+
+## 3. Mục tiêu website
+
+- Phiếu ghi: **"Bán hàng"**. Vì đây là tiệm dịch vụ (không bán sản phẩm vật lý), "bán hàng" được hiểu là **chuyển đổi khách → đặt lịch / gọi / nhắn tin**.
+- ⇒ **Không làm giỏ hàng, thanh toán online** (phiếu không yêu cầu).
+- Mọi section phải dẫn về một hành động: **Đặt lịch · Gọi · Zalo · Messenger · Chỉ đường**.
+
+## 4. Khách hàng mục tiêu
+
+Nữ **18–45 tuổi** ở **TP. Vũng Tàu**:
+- Khách quanh khu vực tiệm
+- Nhân viên văn phòng
+- Chị em cần làm đẹp **trước dịp lễ, đi chơi**
+
+⇒ Hệ quả thiết kế: **mobile-first** (khách chủ yếu vào từ điện thoại/Facebook/Zalo), chữ dễ đọc, nút bấm to, giọng văn gần gũi, xưng hô "chị/em" hoặc "bạn" nhất quán.
+
+## 5. Dịch vụ chính (đúng 5 nhóm, giữ đúng thứ tự)
+
+| # | Nhóm dịch vụ (tên theo phiếu) |
+|---|---|
+| 1 | Phun thêu mày – mí – môi |
+| 2 | Chăm sóc da, nặn mụn |
+| 3 | Gội đầu dưỡng sinh |
+| 4 | Nail, makeup, triệt lông body |
+| 5 | Nhuộm, duỗi tóc |
+
+- Bảng giá và danh sách dịch vụ trong form đặt lịch **phải dùng chung 5 nhóm này** (một nguồn dữ liệu).
+- Nhóm 4 gom 3 dịch vụ khác nhau (nail / makeup / triệt lông body) — trong bảng giá được tách thành các dòng con, nhưng **vẫn nằm dưới nhóm 4**.
+
+## 6. Điểm mạnh / khác biệt (USP)
+
+1. **Làm đẹp trọn gói ở một chỗ**: mày môi, da, gội, nail, tóc.
+2. **Chủ tiệm trực tiếp làm**, tiệm nhỏ, gần gũi.
+3. **Khách đông dịp lễ** (theo bài đăng Facebook ngày 24/11) → dùng làm lý do "đặt lịch sớm", **không** chế số liệu cụ thể.
+
+## 7. Thiết kế & chức năng
+
+### 7.1 Màu & phong cách
+- **Trắng + hồng**, lấy theo nội thất tiệm: ghế trắng, ghế đỏ hồng, trang trí hồng.
+- Phong cách: **nhẹ nhàng, nữ tính, gần gũi**.
+- Website tham khảo khách thích: _(trống)_ → dev tự chọn, bám đúng mô tả trên.
+- **Đã chốt (27/11/2026)** – chi tiết ở `CLAUDE.md` mục 4.1–4.2:
+  - Style: Soft UI Evolution + Conversion-Optimized (không gây áp lực) làm chính; Bento Grid cho Dịch vụ; mượn bố cục Trước/Sau của Trust & Authority; Micro-interactions; Accessible & Ethical làm nền.
+  - Bảng màu (đề xuất dựa trên nội thất, đã đo tương phản): `#FFFFFF` · blush `#FDF0F4` · pink `#F4B6C8` (chỉ trang trí) · rose `#C2416C` (nút) · rose-deep `#B03A62` (chữ nhấn/giá) · ink `#3A2A30` · muted `#7A6168`.
+  - ⚠ Khi có ảnh nội thất và logo gốc chất lượng cao: đối chiếu lại màu rose với màu ghế đỏ hồng thật, cập nhật mục này + nhật ký.
+
+### 7.2 Chức năng bắt buộc (7 mục theo phiếu)
+
+| # | Chức năng | Yêu cầu tối thiểu |
+|---|---|---|
+| F1 | **Bảng giá theo nhóm dịch vụ** | Chia theo 5 nhóm ở mục 5; dễ xem trên mobile (tab/accordion) |
+| F2 | **Đặt lịch hẹn: chọn dịch vụ, ngày giờ** | Trường: họ tên, SĐT (validate số VN), dịch vụ (theo 5 nhóm), ngày, giờ, ghi chú. Không cho chọn ngày quá khứ. Xem cách xử lý gửi form ở `CLAUDE.md` |
+| F3 | **Ảnh trước/sau** phun mày môi, chăm sóc da | Chỉ dùng ảnh **thật sự** là trước/sau. Nếu thư viện không có cặp trước/sau → để khung placeholder ghi rõ "chờ ảnh từ tiệm", không ghép ảnh giả |
+| F4 | **Nút Gọi, Zalo, Messenger** | Nổi cố định (floating) trên mọi màn hình, không che nội dung/nút submit |
+| F5 | **Google Maps** | Bản đồ nhúng + nút "Chỉ đường" mở link Maps ở mục 2 |
+| F6 | **Mục ưu đãi** | Section riêng. Nội dung ưu đãi **chưa có** → dùng ưu đãi mẫu, đánh dấu DEMO |
+| F7 | Ngôn ngữ Tiếng Việt | Toàn bộ UI, thông báo lỗi, metadata, `lang="vi"` |
+
+### 7.3 Cấu trúc trang gợi ý (1 trang, cuộn dọc)
+Header (logo + menu + nút Đặt lịch) → Hero → Giới thiệu/USP → Dịch vụ (5 nhóm) → Bảng giá (F1) → Trước/Sau (F3) → Ưu đãi (F6) → Thư viện ảnh tiệm _(ngoài phiếu, tuỳ chọn)_ → Đặt lịch (F2) → Liên hệ + Bản đồ (F5) → Footer. Floating buttons (F4) toàn trang.
+
+## 8. Definition of Done (trước khi chọn "Xong - chờ sale gửi")
+
+- [ ] Đủ F1–F7, đủ 5 nhóm dịch vụ, đủ 3 USP.
+- [ ] Tên tiệm, SĐT, link FB/Zalo/Maps đúng 100% với mục 2; đã bấm thử từng link.
+- [ ] Hiển thị tốt ở 360px, 390px, 768px, 1280px; không cuộn ngang.
+- [ ] Không còn dấu vết template/dự án cũ (title "Booking Homestay", "Create Next App", màu be `#EFE8DC`...).
+- [ ] `npm run lint` và `npm run build` chạy sạch.
+- [ ] Mọi nội dung giả định đã nằm trong danh sách mục 10 và được đánh dấu DEMO trong code.
+- [ ] Đã deploy, có link demo để dán vào ô vàng.
+
+## 9. Quy trình thay đổi yêu cầu
+1. Yêu cầu mới từ sale/khách → cập nhật file này (thêm dòng vào **Nhật ký thay đổi** cuối file) **trước** khi code.
+2. Tính năng ngoài phiếu phải ghi rõ "(ngoài phiếu)" và không được làm chậm các mục bắt buộc.
+
+## 10. Thông tin còn thiếu / giả định (phải hỏi sale trước khi lên bản chính thức)
+
+| # | Thiếu | Cách xử lý trong demo |
+|---|---|---|
+| 1 | Bảng giá thực tế | Giá mẫu, đánh dấu DEMO, có dòng "Giá tham khảo — liên hệ để báo giá chính xác" |
+| 2 | Giờ mở cửa | Giờ mẫu, đánh dấu DEMO |
+| 3 | Địa chỉ chi tiết | Lấy từ Google Maps nếu xem được; nếu không, chỉ ghi "Vũng Tàu, TP. Hồ Chí Minh" |
+| 4 | Nội dung ưu đãi | Ưu đãi mẫu, đánh dấu DEMO |
+| 5 | Ảnh trước/sau | Lọc trong `public/images/library`; thiếu thì placeholder |
+| 6 | Giới thiệu tiệm / câu chuyện chủ tiệm | Viết ngắn dựa trên USP, không bịa số năm kinh nghiệm, chứng chỉ, giải thưởng |
+| 7 | Đánh giá khách hàng | **Không** tạo review giả có tên người thật. Nếu cần, dùng ảnh chụp bình luận thật từ Facebook hoặc bỏ section |
+| 8 | Link Messenger | Suy ra từ ID, phải test |
+| 8b | **Ghim Google Maps của tiệm** | Link sale đưa (`maps.app.goo.gl/v1uZJNQPGzziZNNt5`) chỉ mở ra **"Vũng Tàu, Hồ Chí Minh" chung** (tâm thành phố 10.3394, 107.0835), không phải vị trí tiệm. Demo tạm nhúng toạ độ này — cần xin link ghim đúng của tiệm |
+| 8c | Ảnh cho nhóm 4 (Nail, makeup, triệt lông) và nhóm 5 (Nhuộm, duỗi tóc) | Kho ảnh không có ảnh đạt chuẩn (chỉ có ảnh camera an ninh). 27/11: khách gửi 2 ảnh (`triet-long-minh-hoa.jpg` – gốc chỉ 356×505, `nhuom-toc-minh-hoa.jpg`), đang gắn nhãn "Ảnh minh hoạ" vì chưa xác nhận chụp tại tiệm. Ảnh 1 có logo trên áo kỹ thuật viên – cần xác nhận quyền dùng. Nên xin ảnh thật/bản độ phân giải cao |
+| 8d | Bảng hiệu trong ảnh tiệm ghi "Thư Beauty" | Khác tên trên phiếu ("OANH THƯ") — hỏi sale xem đây là tên cũ hay chi nhánh |
+| 9 | Đặt lịch gửi về đâu | Demo không có backend; xem `CLAUDE.md` |
+| 10 | Lưu ý / điều cần tránh | Phiếu để trống → áp dụng mặc định trong `CLAUDE.md` |
+
+---
+
+## Nhật ký thay đổi
+| Ngày | Người | Nội dung |
+|---|---|---|
+| 27/11/2026 | Dev | Tạo tài liệu từ Phiếu Dev 78 |
+| 27/11/2026 | Dev | Dựng landing page 10 section theo brief thiết kế Trắng – Hồng phấn. Thêm section "Thư viện không gian" (ngoài phiếu). Chọn 8 ảnh từ kho (loại toàn bộ ảnh camera an ninh / ảnh dính sticker lớn), ảnh môi 906490253 xoay 90°. Logo dựng lại bằng chữ (ấn phẩm gốc `main-logo.jpg` là banner ngang) |
+| 27/11/2026 | Dev | Áp hệ style đã chốt cho toàn bộ section: đổi bảng màu sang rose `#C2416C` / rose-deep `#B03A62` (màu cũ `#D94E6F` chỉ đạt 3.99:1 với chữ trắng, chưa đủ 4.5:1), Dịch vụ chuyển sang Bento, Trước/Sau dạng so sánh 2 nửa, thêm CTA cho Giới thiệu / Trước-Sau / Không gian, bỏ câu khan hiếm "Số suất giới hạn" ở Ưu đãi, nâng chữ lên ≥ 16px, thêm skip link, focus 3px, phản hồi form (hasFeedback, Đang gửi…, Đã sao chép) |
+| 27/11/2026 | Dev | Rà "AI slop" toàn trang: bỏ eyebrow lặp tiêu đề, tiêu đề căn trái chia 2 cột; Giới thiệu đổi từ 3 thẻ icon sang ảnh thật + danh sách; Hero bỏ hoạ tiết/chip nổi/icon cuộn; Dịch vụ bỏ hình minh hoạ, thêm hạng mục tách từ tên nhóm trên phiếu; Trước/Sau bỏ tay nắm giả, giảm khung trống; Ưu đãi bỏ hoạ tiết, nút phụ; bỏ hiệu ứng cuộn & vòng sóng nhấp nháy; chú thích ảnh Hero đổi thành "Ảnh thật tại tiệm" (chưa xác minh người trong ảnh là chủ tiệm) |
+| 27/11/2026 | Dev | Làm lại theo ảnh mẫu khách gửi: Header 2 trạng thái (trong Hero cuộn theo trang, trong suốt, không viền; ngoài Hero cố định nền trắng, menu ra giữa); Hero tiêu đề 2 tầng + ảnh mảnh ghép; Giới thiệu "VỀ TIỆM" chữ lớn + ảnh nửa phải; Dịch vụ thành carousel chạy theo cuộn với thẻ phụ xoay 3D; Bảng giá dạng poster (banner + ribbon), giữ tab; Không gian dạng collage tạp chí. Sửa lỗi viền hồng header do CSS toàn cục nằm ngoài layer |
+| 27/11/2026 | Dev | Ưu đãi làm lại theo ảnh mẫu voucher: 3 cặp phiếu xếp dọc, hover/chạm để đưa phiếu chi tiết ra trước |
+| 27/11/2026 | Dev | Gắn 2 ảnh khách gửi cho thẻ Dịch vụ 4 và 5 (nhãn "Ảnh minh hoạ"); thử tạo ảnh AI qua Pollinations miễn phí nhưng chất lượng kém (ngón tay biến dạng, có watermark) nên không dùng |
+| 27/11/2026 | Dev | Ưu đãi: phiếu kiểu danh thiếp chia 2 cột; khách chọn giữ 2 ưu đãi ("Lần đầu trải nghiệm", "Đi cùng hội bạn"). Giới thiệu: đổi ảnh khác Hero (928837648, đã cắt bỏ ảnh chèn + sticker), ảnh sang trái, chữ sang phải |
+| 27/11/2026 | Dev | Ưu đãi: phiếu sau thành tấm liền (bỏ cuống/nét đứt); hover → phiếu chi tiết bay ra giữa màn hình kèm nền tối |
