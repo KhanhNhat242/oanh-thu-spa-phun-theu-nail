@@ -5,16 +5,16 @@ import Logo from '@/components/ui/Logo'
 import { CloseIcon, MenuIcon, PhoneIcon } from '@/components/ui/icons'
 import { requestBooking } from '@/components/ui/BookButton'
 import { navItems, site } from '@/data/site'
-import { btnPrimary } from '@/lib/ui'
+import { btnPrimary, container } from '@/lib/ui'
 
 const HEADER_H = 76
 
 /**
  * Header 2 trạng thái:
  * - Trong phạm vi Hero: KHÔNG cố định (position: absolute ở đầu trang) → cuộn đi cùng Hero, không bao giờ đè lên chữ Hero.
- *   Nền trong suốt (hoà vào Hero), logo sát trái, menu ngay sau logo, ẩn nút "Đặt lịch ngay".
- *   Desktop: cách đỉnh 16px để mép trên thẳng hàng với mép trên ảnh mảnh ghép (Hero.tsx).
- * - Ra khỏi Hero: cố định (fixed) sát đỉnh, nền trắng, trượt xuống (.header-slide-in), menu trượt ra giữa, nút đặt lịch hiện lại.
+ *   Nền trong suốt (hoà vào Hero), logo sát trái, menu ở giữa (khách yêu cầu 27/11), ẩn nút "Đặt lịch ngay".
+ *   Desktop: cách đỉnh 16px, nằm đè lên mép trên ảnh Hero (Hero.tsx có dải trắng mờ để chữ đủ tương phản).
+ * - Ra khỏi Hero: cố định (fixed) sát đỉnh, nền trắng, trượt xuống (.header-slide-in), menu vẫn ở giữa, nút đặt lịch hiện lại.
  * Mở menu mobile → luôn cố định để menu không bị cuộn mất.
  */
 export default function Header() {
@@ -56,7 +56,6 @@ export default function Header() {
   const solid = !inHero || open
   const docked = inHero && !open // nằm trong Hero, cuộn theo trang
   const ease = 'duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
-  const move = `lg:transition-[left,translate] ${ease}`
 
   return (
     <header
@@ -69,18 +68,16 @@ export default function Header() {
         docked ? 'absolute top-0 lg:top-4' : `fixed top-0 ${inHero ? '' : 'header-slide-in'}`
       }`}
     >
-      <div className="relative mx-auto flex h-[68px] w-full max-w-[1200px] shrink-0 items-center justify-between gap-4 px-4 sm:px-6 lg:h-[76px] lg:px-8">
+      <div className={`${container} relative flex h-[68px] shrink-0 items-center justify-between gap-4 lg:h-[76px]`}>
         {/* Logo: luôn sát trái */}
         <a href="#" aria-label={`${site.name} – về đầu trang`} className="shrink-0 pt-2">
           <Logo />
         </a>
 
-        {/* Menu: ngay sau logo (trong Hero) ↔ trượt ra giữa (ngoài Hero) */}
+        {/* Menu: luôn ở giữa header (cả trong lẫn ngoài Hero) */}
         <nav
           aria-label="Menu chính"
-          className={`hidden lg:absolute lg:top-1/2 lg:block lg:-translate-y-1/2 ${move} ${
-            inHero ? 'lg:left-[184px] lg:translate-x-0' : 'lg:left-1/2 lg:-translate-x-1/2'
-          }`}
+          className="hidden lg:absolute lg:top-1/2 lg:left-1/2 lg:block lg:-translate-x-1/2 lg:-translate-y-1/2"
         >
           <ul className="flex items-center">
             {navItems.map((item) => (

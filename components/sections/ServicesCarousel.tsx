@@ -6,7 +6,7 @@ import BookButton from '@/components/ui/BookButton'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { services } from '@/data/services'
 import { nb } from '@/lib/text'
-import { btnPrimary } from '@/lib/ui'
+import { btnPrimary, container } from '@/lib/ui'
 
 const N = services.length
 /** Quãng cuộn (theo chiều cao màn hình) dành cho mỗi lần chuyển thẻ */
@@ -105,7 +105,7 @@ export default function ServicesCarousel() {
     >
       <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[84px] pb-6 lg:pt-[100px] lg:pb-10">
         {/* Hàng trên: tiêu đề (trái) | nội dung thẻ đang chọn (phải) */}
-        <div className="mx-auto grid w-full max-w-[1200px] gap-4 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-12 lg:px-8">
+        <div className={`${container} grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-12`}>
           <div>
             <h2 className="max-w-[560px] font-heading text-[28px] leading-[1.12] font-semibold text-ink sm:text-[36px] lg:text-[46px]">
               {nb('5 nhóm dịch vụ làm đẹp tại tiệm')}

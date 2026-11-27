@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { nb } from '@/lib/text'
+import { container } from '@/lib/ui'
 
 /**
  * Khung section chuẩn: padding dọc theo bảng định mức (PC / Mobile) và nền luân phiên.
@@ -18,7 +19,7 @@ export function Section({
 }) {
   return (
     <section id={id} aria-label={label} className={`relative ${className}`}>
-      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">{children}</div>
+      <div className={`${container}`}>{children}</div>
     </section>
   )
 }
@@ -32,11 +33,22 @@ export function SectionHeading({
   title,
   desc,
   className = '',
+  center = false,
 }: {
   title: string
   desc?: string
   className?: string
+  /** Tiêu đề và mô tả xếp 2 dòng, căn giữa ngang – chỉ dùng khi khách yêu cầu (hiện: Ưu đãi) */
+  center?: boolean
 }) {
+  if (center) {
+    return (
+      <div className={`mx-auto mb-8 max-w-[760px] text-center lg:mb-11 ${className}`}>
+        <h2 className="font-heading text-[30px] leading-[1.15] font-semibold text-ink sm:text-[36px] lg:text-[42px]">{nb(title)}</h2>
+        {desc && <p className="mx-auto mt-4 max-w-[620px] text-base leading-relaxed text-muted sm:text-[17px]">{nb(desc)}</p>}
+      </div>
+    )
+  }
   return (
     <div className={`mb-8 grid gap-4 lg:mb-11 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:items-end lg:gap-12 ${className}`}>
       <h2 className="max-w-[620px] font-heading text-[30px] leading-[1.15] font-semibold text-ink sm:text-[36px] lg:text-[42px]">

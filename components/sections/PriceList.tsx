@@ -1,32 +1,62 @@
 'use client'
 
+import Image from 'next/image'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import BookButton from '@/components/ui/BookButton'
+import ReflectiveFrame from '@/components/ui/ReflectiveFrame'
 import { prices, pricesAreDemo } from '@/data/prices'
-import { services, type ServiceId } from '@/data/services'
+import { services, type Service, type ServiceId } from '@/data/services'
 import { site } from '@/data/site'
 import { formatPrice, nb } from '@/lib/text'
 import { btnPrimary } from '@/lib/ui'
 
-/** Dải tiêu đề nhóm kiểu "ribbon" (đậm ở giữa, mờ dần hai đầu) như poster bảng giá */
-function Ribbon({ children }: { children: string }) {
+/** Nhãn nhóm dạng viên thuốc (như "NAIL SERVICES" ở ảnh mẫu) – chữ rose-deep trên trắng 5.79:1 */
+function Pill({ children }: { children: string }) {
   return (
-    // Vùng đậm phủ trọn chữ; chỉ phần đệm 56px hai đầu mờ dần → chữ trắng luôn trên nền rose-deep (5.79:1)
-    <h3 className="mx-auto w-fit bg-[linear-gradient(90deg,transparent,var(--color-rose-deep)_56px,var(--color-rose-deep)_calc(100%-56px),transparent)] px-16 py-2">
-      <span className="font-heading text-[17px] font-semibold tracking-[0.06em] whitespace-nowrap text-white sm:text-xl">{children}</span>
+    <h3 className="w-fit rounded-full border border-pink bg-white px-5 py-1.5 font-heading text-[17px] font-semibold tracking-[0.04em] text-rose-deep sm:text-lg">
+      {nb(children)}
     </h3>
   )
 }
 
 /**
+ * Ảnh dịch vụ trong khung vòm (tab chẵn) hoặc tròn (tab lẻ) như ảnh mẫu; viền mảnh đồng tâm cách ảnh 6px.
+ * Ảnh minh hoạ (chưa xác nhận chụp tại tiệm) ghi nhãn ngay dưới.
+ */
+function ServicePhoto({ service, round }: { service: Service; round: boolean }) {
+  const img = service.image
+  if (!img) return null
+  return (
+    <figure className="mx-auto w-fit">
+      {/* Hiệu ứng phản chiếu (ReflectiveCard – React Bits, khách yêu cầu): nghiêng theo chuột + vệt lóa */}
+      <ReflectiveFrame
+        frameClassName="rounded-full border border-rose/40 p-1.5"
+        innerClassName={`overflow-hidden rounded-full bg-white ${
+          round
+            ? 'h-[240px] w-[240px] sm:h-[280px] sm:w-[280px] lg:h-[340px] lg:w-[340px] xl:h-[380px] xl:w-[380px]'
+            : 'h-[300px] w-[200px] sm:h-[360px] sm:w-[240px] lg:h-[440px] lg:w-[290px] xl:h-[480px] xl:w-[320px]'
+        }`}
+      >
+        <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1280px) 380px, (min-width: 1024px) 340px, 280px" className="object-cover" style={{ objectPosition: img.position }} />
+      </ReflectiveFrame>
+      {img.illustrative && <figcaption className="mt-2 text-center text-[13px] text-muted">Ảnh minh hoạ</figcaption>}
+    </figure>
+  )
+}
+
+/**
  * Phần tương tác của Bảng giá (F1): giữ nguyên thanh tab 5 nhóm + cơ chế chuyển tab (click / phím ← →).
- * Bấm tab nào → khung bên dưới hiển thị bảng giá của nhóm đó (nhóm 4 tách 3 dải Nail / Makeup / Triệt lông body).
+ * Bấm tab nào → khung bên dưới hiển thị bảng giá của nhóm đó (nhóm 4 tách 3 nhãn Nail / Makeup / Triệt lông body).
+ * Bố cục nội dung xen kẽ theo thứ tự tab như các hàng của ảnh mẫu: tab chẵn = giá trái + ảnh vòm phải,
+ * tab lẻ = ảnh tròn trái + giá phải. Mobile: ảnh trên, giá dưới.
  */
 export default function PriceList() {
   const [active, setActive] = useState<ServiceId>(services[0].id)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const tabListRef = useRef<HTMLDivElement>(null)
-  const current = services.find((s) => s.id === active)!
+  const activeIndex = services.findIndex((s) => s.id === active)
+  const current = services[activeIndex]
+  const flip = activeIndex % 2 === 1
   const groups = prices[active]
 
   // Mobile: thanh tab cuộn ngang → luôn đưa tab đang chọn vào giữa tầm nhìn (chỉ cuộn ngang, không kéo trang)
@@ -46,7 +76,7 @@ export default function PriceList() {
   }
 
   return (
-    <div className="bg-blush px-4 pt-6 pb-8 sm:px-8 sm:pt-8 sm:pb-10 lg:px-12">
+    <div className="mt-8 lg:mt-12">
       {/* Thanh tab – giữ nguyên cơ chế */}
       <div
         ref={tabListRef}
@@ -80,32 +110,44 @@ export default function PriceList() {
       </div>
 
       {/* Bảng giá của tab đang chọn */}
-      <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`} key={active} className="lightbox-fade mx-auto mt-8 max-w-[760px] sm:mt-10">
-        <div className="space-y-9">
-          {groups.map((g, gi) => (
-            <section key={g.title ?? gi} aria-label={g.title ?? current.name}>
-              <Ribbon>{g.title ?? current.name}</Ribbon>
-              <ul className="mt-3">
-                {g.items.map((item) => (
-                  <li key={item.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-ink/15 py-3.5">
-                    <span className="min-w-0">
-                      <span className="block font-semibold text-ink">{nb(item.name)}</span>
-                    </span>
-                    <span className="flex items-center gap-2 whitespace-nowrap">
-                      {item.from && <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-white">Từ</span>}
-                      <span className="text-[17px] font-semibold text-rose-deep tabular-nums sm:text-lg">
-                        {formatPrice(item.price)}
-                        {item.unit && <span className="font-sans text-sm font-normal text-muted">{item.unit}</span>}
+      <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`} key={active} className="lightbox-fade mx-auto mt-8 max-w-[1120px] sm:mt-12">
+        <div
+          className={`grid grid-cols-1 items-center gap-8 lg:justify-center lg:gap-x-[clamp(56px,6vw,112px)] ${
+            flip ? 'lg:grid-cols-[auto_minmax(0,600px)]' : 'lg:grid-cols-[minmax(0,600px)_auto]'
+          }`}
+        >
+          {/* Ảnh: mobile luôn ở trên; desktop đổi bên theo tab */}
+          <div className={flip ? 'lg:order-first' : 'lg:order-last'}>
+            <ServicePhoto service={current} round={flip} />
+          </div>
+
+          <div className="space-y-8">
+            {groups.map((g, gi) => (
+              <section key={g.title ?? gi} aria-label={g.title ?? current.name}>
+                <Pill>{g.title ?? current.name}</Pill>
+                <ul className="mt-3">
+                  {g.items.map((item) => (
+                    <li key={item.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 py-2">
+                      <span className="flex min-w-0 items-baseline gap-2.5 text-ink">
+                        <span aria-hidden className="h-1.5 w-1.5 shrink-0 translate-y-[-3px] rounded-full bg-rose-deep" />
+                        <span>{nb(item.name)}</span>
                       </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+                      <span className="flex items-baseline gap-2 whitespace-nowrap">
+                        {item.from && <span className="text-sm text-muted">từ</span>}
+                        <span className="text-[17px] font-semibold text-rose-deep tabular-nums sm:text-lg">
+                          {formatPrice(item.price)}
+                          {item.unit && <span className="font-sans text-sm font-normal text-muted">{item.unit}</span>}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col items-start gap-4 border-t border-pink/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-[460px] text-[15px] leading-relaxed text-muted">
             {pricesAreDemo && <strong className="font-semibold text-rose-deep">[DEMO] Giá mẫu. </strong>}
             Liên hệ trực tiếp hoặc nhắn Zalo <span className="whitespace-nowrap">{site.phoneDisplay}</span> để được báo giá chính xác theo tình trạng thực&nbsp;tế.

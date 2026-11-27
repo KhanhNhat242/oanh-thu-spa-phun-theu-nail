@@ -12,18 +12,20 @@ export default function Promotions() {
   return (
     <Section id="uu-dai" label="Ưu đãi" className="bg-blush-strong py-14 lg:py-[88px]">
       <SectionHeading
+        center
         title="Ưu đãi làm đẹp đón mùa lễ hội"
         desc="Dịp lễ tiệm thường đông khách, bạn nên đặt lịch sớm để chọn được khung giờ ưng ý và nhận ưu đãi dành cho bạn cùng hội bạn thân."
       />
 
-      <ul className="grid grid-cols-1 gap-x-10 gap-y-8 sm:gap-y-10 lg:grid-cols-2">
+      {/* Phiếu giữ tỉ lệ danh thiếp ~1.7:1 → giới hạn bề rộng lưới để phiếu không phình quá cỡ trên màn rộng */}
+      <ul className="mx-auto grid max-w-[1240px] grid-cols-1 gap-x-10 gap-y-8 sm:gap-y-10 lg:grid-cols-2">
         {promotions.map((p, i) => (
           <li key={p.id}>
             <VoucherCard promo={p} index={i} />
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-sm text-muted">{nb('Nội dung ưu đãi đang là bản mẫu, chờ tiệm xác nhận trước khi áp dụng.')}</p>
+      <p className="mt-6 text-center text-sm text-muted">{nb('Nội dung ưu đãi đang là bản mẫu, chờ tiệm xác nhận trước khi áp dụng.')}</p>
     </Section>
   )
 }

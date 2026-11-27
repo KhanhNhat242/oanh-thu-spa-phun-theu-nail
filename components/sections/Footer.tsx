@@ -3,6 +3,7 @@ import { FacebookIcon, MessengerIcon, PhoneIcon, ZaloIcon } from '@/components/u
 import { navItems, site } from '@/data/site'
 import { services } from '@/data/services'
 import { nb } from '@/lib/text'
+import { container } from '@/lib/ui'
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
@@ -10,7 +11,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 export default function Footer() {
   return (
     <footer className="border-t border-pink/60 bg-blush pt-11 pb-28 lg:pt-14 lg:pb-14">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-12 lg:px-8">
+      <div className={`${container} grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-12`}>
         <div className="text-center sm:col-span-2 sm:text-left lg:col-span-1">
           <Logo size="lg" />
           <p className="mx-auto mt-4 max-w-[400px] text-base leading-relaxed text-muted sm:mx-0">
@@ -59,7 +60,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-10 max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className={`${container} mt-10`}>
         <div className="flex flex-col items-center justify-between gap-2 border-t border-pink/60 pt-6 text-center text-sm text-muted sm:flex-row sm:text-left">
           <p>© 2026 {site.name} · {site.area}</p>
           <p>{nb('Giá và ưu đãi trên trang là thông tin tham khảo.')}</p>

@@ -1,25 +1,20 @@
-import Image from 'next/image'
 import { Section } from '@/components/ui/Section'
 import PriceList from './PriceList'
 
 /**
  * Section 4 – Bảng giá (F1) · nền trắng · 104px / 64px
- * Bố cục kiểu poster: banner ảnh thật + tiêu đề lớn ở trên, "tờ" bảng giá có tab ở dưới.
+ * Bố cục poster theo ảnh mẫu khách gửi ("price list"): tiêu đề chữ lớn "BẢNG GIÁ" trên 1 dòng;
+ * bên dưới là thanh tab (giữ nguyên cơ chế) + nội dung nhóm: nhãn nhóm dạng viên thuốc, danh sách giá, ảnh khung vòm/tròn.
+ * Không dùng hoạ tiết lấp chỗ của ảnh mẫu (dấu cộng, vòng cung, ngôi sao) – CLAUDE.md 4.1b.
  */
 export default function Pricing() {
   return (
     <Section id="bang-gia" label="Bảng giá" className="bg-white py-16 lg:py-[104px]">
-      <div className="overflow-hidden rounded-[24px] border border-pink/60">
-        {/* Banner – ảnh cận mi thật tại tiệm, phủ tối để chữ trắng đạt tương phản */}
-        <div className="relative isolate flex min-h-[220px] flex-col items-center justify-center px-4 py-10 text-center sm:min-h-[280px] lg:min-h-[320px]">
-          <Image src="/images/site/mi-can-canh.jpg" alt="" fill sizes="(min-width: 1200px) 1136px, 100vw" className="-z-10 object-cover object-[50%_45%]" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-ink/70" />
-          <p className="text-xs font-semibold tracking-[0.32em] text-white/85 uppercase sm:text-sm">Đẹp hơn mỗi ngày</p>
-          <h2 className="mt-4 font-heading text-[44px] leading-none font-normal tracking-[0.12em] text-white uppercase sm:text-[64px] lg:text-[80px]">
-            Bảng giá
-          </h2>
-          <p className="mt-4 text-base text-white/90 sm:text-lg">Giá tham khảo theo từng nhóm dịch vụ</p>
-        </div>
+      <div className="rounded-[28px] bg-blush px-4 pt-10 pb-8 sm:px-8 sm:pt-12 sm:pb-10 lg:px-14 lg:pt-16 lg:pb-14">
+        {/* Tiêu đề 1 dòng (khách chọn); mobile 44px để "BẢNG GIÁ" vừa 1 dòng ở màn 360px */}
+        <h2 className="text-center font-heading text-[44px] leading-[1.1] font-normal tracking-[0.06em] whitespace-nowrap text-ink uppercase sm:text-[72px] lg:text-[108px]">
+          Bảng <span className="text-rose-deep">Giá</span>
+        </h2>
 
         <PriceList />
       </div>

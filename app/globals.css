@@ -192,9 +192,20 @@ label {
   }
 }
 
-.hero-tile {
+.hero-fade {
   animation: tile-in 0.7s ease-out both;
   animation-delay: var(--d, 0ms);
+}
+
+/*
+ * Ảnh đầu Hero: mép dưới loang kiểu vệt cọ (theo ảnh mẫu khách gửi) để ảnh tan vào nền trắng.
+ * Mask SVG giãn theo khung (preserveAspectRatio=none): phần trên đặc tới ~92% (ảnh tiệm có tay kỹ thuật viên sát đáy → mép cọ phải mỏng), mép dưới làm nhám bằng feTurbulence (nhiễu kéo dài theo chiều ngang
+ * như vệt cọ) + 2 vệt quét mờ, blur nhẹ. Đây là hình dạng mép ảnh, không phải hoạ tiết rời.
+ */
+.hero-brush {
+  --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-10%25' y='-10%25' width='120%25' height='130%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.12' numOctaves='3' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='34' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='1.4'/%3E%3C/filter%3E%3Cg filter='url%28%23b%29' fill='%23fff'%3E%3Crect x='-40' y='-40' width='1520' height='410'/%3E%3Cpath opacity='.7' d='M100 372C380 382 640 386 900 380L1320 370L1320 384C1000 394 640 396 300 390L100 382Z'/%3E%3Cpath opacity='.45' d='M260 388C520 394 820 396 1180 390L1170 396C820 400 500 400 250 394Z'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask: var(--brush) 0 0 / 100% 100% no-repeat;
+  mask: var(--brush) 0 0 / 100% 100% no-repeat;
 }
 
 @keyframes lightbox-fade {
@@ -271,7 +282,7 @@ label {
   }
 
   .hero-in,
-  .hero-tile,
+  .hero-fade,
   .float-water,
   .header-slide-in,
   .lightbox-fade,

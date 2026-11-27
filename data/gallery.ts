@@ -9,10 +9,32 @@ export interface GalleryImage {
   caption: string
 }
 
+/**
+ * Ảnh mép trên Hero (khách chọn 27/11): cắt từ ảnh toàn cảnh public/images/hero-banner.png (3648×1152)
+ * quanh kỹ thuật viên đang chăm sóc da cho khách; bỏ phần bảng hiệu phía trên (tránh lộ nửa chữ "Thu Beauty").
+ * Chủ thể nằm ~49% chiều ngang, tay làm việc sát đáy ảnh → Hero neo ảnh theo đáy (object-position y 100%).
+ */
 export const heroImage = {
-  src: '/images/site/phun-moi-chu-tiem.jpg', // gốc: 911053073
+  src: '/images/site/hero-banner-tiem.jpg',
   // Không ghi "chủ tiệm" vì chưa xác minh được người trong ảnh
-  alt: 'Kỹ thuật viên tại tiệm đang phun môi cho khách dưới đèn soi, phía sau là các chứng chỉ nghề',
+  alt: 'Kỹ thuật viên đeo khẩu trang và găng tay đen đang chăm sóc da mặt cho khách nằm trên giường, phía sau là không gian tiệm với bộ ghế gỗ đỏ, máy xông và kệ mỹ phẩm',
+}
+
+/**
+ * Hero gồm 2 ảnh khách gửi (27/11), đều nền trắng → Hero dùng mix-blend-multiply để nền trắng hoà vào nền hồng.
+ * - portrait: gốc public/images/hero1.jpg (2048², nén còn 1400²) – ảnh chân dung studio, chưa xác nhận chụp tại tiệm
+ *   nên alt chỉ mô tả, không ghi "khách của tiệm".
+ * - work: gốc public/images/hero2.jpg – bản tách nền của cảnh phun môi tại tiệm. Không ghi "chủ tiệm" vì chưa xác minh.
+ */
+export const heroImages = {
+  portrait: {
+    src: '/images/site/hero-chan-dung-hoa.jpg',
+    alt: 'Cô gái tóc dài gợn sóng cài hoa hồng nhạt, mỉm cười, tay cầm một bông hoa',
+  },
+  work: {
+    src: '/images/site/hero-phun-moi-tach-nen.jpg',
+    alt: 'Kỹ thuật viên đeo găng tay đen đang phun môi cho khách nằm trên giường',
+  },
 }
 
 // Khác ảnh Hero (khác trang phục, khác cảnh). Gốc: 928837648 – đã cắt bỏ nửa trái có ảnh chèn + sticker mũi tên
