@@ -71,7 +71,7 @@ export default function Header() {
       <div className={`${container} relative flex h-[68px] shrink-0 items-center justify-between gap-4 lg:h-[76px]`}>
         {/* Logo: luôn sát trái */}
         <a href="#" aria-label={`${site.name} – về đầu trang`} className="shrink-0 pt-2">
-          <Logo />
+          <Logo tone={docked ? 'light' : 'default'} />
         </a>
 
         {/* Menu: luôn ở giữa header (cả trong lẫn ngoài Hero) */}
@@ -84,7 +84,9 @@ export default function Header() {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="relative inline-flex min-h-11 items-center rounded-full px-2.5 text-[15px] font-medium whitespace-nowrap text-ink transition-colors duration-200 after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-rose after:transition-transform after:duration-300 hover:text-rose-deep hover:after:scale-x-100 xl:px-3 xl:after:inset-x-3"
+                  className={`relative inline-flex min-h-11 items-center rounded-full px-2.5 text-[15px] font-medium whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:transition-transform after:duration-300 hover:after:scale-x-100 xl:px-3 xl:after:inset-x-3 ${
+                    docked ? 'text-white after:bg-pink hover:text-white' : 'text-ink after:bg-rose hover:text-rose-deep'
+                  }`}
                 >
                   {item.label}
                 </a>

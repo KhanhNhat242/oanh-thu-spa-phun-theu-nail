@@ -208,6 +208,45 @@ label {
   mask: var(--brush) 0 0 / 100% 100% no-repeat;
 }
 
+/*
+ * Slider Hero: ảnh đang chiếu phóng nhẹ (kiểu "ảnh động" ~5s, khách yêu cầu 28/11) + thanh tiến trình chạy đúng nhịp.
+ * Thời lượng lấy từ --slide (HeroSlider.tsx); hết thanh tiến trình (animationend) thì chuyển ảnh → 2 nhịp luôn khớp.
+ * Ảnh zoom dài hơn 1 nhịp để vẫn phóng tiếp trong lúc mờ dần, không bị giật về cỡ gốc.
+ */
+@keyframes hero-zoom {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.hero-zoom {
+  animation: hero-zoom calc(var(--slide, 5s) + 1.2s) linear both;
+}
+
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-progress {
+  transform-origin: left;
+  animation: hero-progress var(--slide, 5s) linear both;
+}
+
+.hero-paused .hero-zoom,
+.hero-paused .hero-progress {
+  animation-play-state: paused;
+}
+
 @keyframes lightbox-fade {
   from {
     opacity: 0;
@@ -286,7 +325,14 @@ label {
   .float-water,
   .header-slide-in,
   .lightbox-fade,
-  .success-pop {
+  .success-pop,
+  .hero-zoom {
     animation: none;
+  }
+
+  /* Không tự chạy slider: thanh của ảnh đang xem hiện đầy, khách tự bấm chuyển */
+  .hero-progress {
+    animation: none;
+    transform: none;
   }
 }

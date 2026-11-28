@@ -116,3 +116,15 @@ export const CrownIcon = (p: P) => (
     <circle cx="27" cy="6" r="1.1" fill="currentColor" />
   </svg>
 )
+
+export const PauseIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9 5v14M15 5v14" />
+  </svg>
+)
+
+export const PlayIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" />
+  </svg>
+)

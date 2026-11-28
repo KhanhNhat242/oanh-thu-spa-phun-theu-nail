@@ -1,12 +1,10 @@
 import type { CSSProperties } from 'react'
-import Image from 'next/image'
 import ArrowBookButton from '@/components/ui/ArrowBookButton'
 import FoldText from '@/components/ui/FoldText'
-import { FacebookIcon, MessengerIcon, PhoneIcon, ZaloIcon } from '@/components/ui/icons'
-import { heroImage } from '@/data/gallery'
+import { MapPinIcon } from '@/components/ui/icons'
 import { site } from '@/data/site'
 import { nb } from '@/lib/text'
-import { container } from '@/lib/ui'
+import HeroSlider from './HeroSlider'
 
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
@@ -36,66 +34,47 @@ const INHERIT_TYPE = {
   letterSpacing: 'inherit',
 } as CSSProperties
 
-const socials = [
-  { href: site.links.facebook, label: 'Facebook của tiệm', Icon: FacebookIcon },
-  { href: site.links.zalo, label: 'Nhắn Zalo', Icon: ZaloIcon },
-  { href: site.links.messenger, label: 'Nhắn Messenger', Icon: MessengerIcon },
-] as const
-
 /**
- * Section 1 – Hero (bố cục theo ảnh mẫu khách gửi): vừa đủ 1 màn hình.
- * Trên: ảnh môi thật phủ hết bề ngang, mép dưới loang vệt cọ vào nền trắng (.hero-brush).
- * Dưới: logo giữa → tiêu đề 2 tầng | đường kẻ dọc | mô tả + liên hệ + nút đặt lịch.
- * Header trong suốt nằm đè lên mép trên ảnh (xem Header.tsx) → có dải trắng mờ ở đỉnh ảnh để logo/menu đủ tương phản.
+ * Section 1 – Hero (bố cục theo ảnh mẫu khách gửi 28/11): ảnh tiệm phủ toàn màn, chạy slider 4 ảnh (HeroSlider).
+ * Trái dưới: nhãn khu vực → tiêu đề 2 tầng "Đẹp hơn / mỗi ngày" → mô tả → nút đặt lịch + gọi.
+ * Phải: thẻ thông tin ảnh đang chiếu. Đáy: thanh tiến trình theo từng ảnh.
+ * Phần chữ là Server Component, truyền vào HeroSlider (client) dưới dạng children.
  */
 export default function Hero() {
   return (
     <section
       id="hero"
       aria-label="Giới thiệu nhanh"
-      className="relative flex min-h-svh flex-col bg-white lg:h-svh lg:max-h-[980px] lg:min-h-[680px]"
+      className="relative min-h-svh overflow-hidden bg-ink text-white lg:h-svh lg:min-h-[640px]"
     >
-      {/* Ảnh mép trên – mobile: giãn lấp phần cao còn thừa của Hero (min 34svh) để không dồn khoảng trắng xuống đáy Hero */}
-      <div className="hero-fade hero-brush relative min-h-[max(34svh,220px)] w-full flex-1 lg:h-[48%] lg:min-h-0 lg:flex-none">
-        <Image
-          src={heroImage.src}
-          alt={heroImage.alt}
-          fill
-          preload
-          sizes="100vw"
-          className="object-cover object-[42%_62%]"
-        />
-        <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/90 via-white/50 to-transparent lg:h-36" />
-      </div>
+      <HeroSlider>
+        <p className="hero-in inline-flex items-center gap-2 rounded-full border border-white/30 bg-ink/40 py-1.5 pr-4 pl-3 text-[13px] font-medium text-white sm:text-sm">
+          <MapPinIcon className="h-4 w-4" /> {site.area}
+        </p>
 
-      <div className={`${container} relative -mt-8 flex flex-col items-center pb-8 lg:-mt-12 lg:flex-1 lg:justify-center lg:pb-10`}>
+        {/* Tiêu đề: slogan thật "Đẹp hơn mỗi ngày" – tầng 2 dùng chữ script (được phép cho slogan) */}
+        <h1 className="mt-4 lg:mt-5">
+          <span className="block font-heading text-[48px] leading-[1.04] font-normal sm:text-[64px] lg:text-[84px]">
+            <FoldText text={'Đẹp hơn'.normalize('NFC')} {...FOLD} splitBy="char" style={INHERIT_TYPE} />
+          </span>
+          <span className="block font-script text-[60px] leading-[1] font-bold text-pink sm:text-[80px] lg:text-[104px]">
+            {/* Tách theo từ để không gãy nét nối của chữ script */}
+            <FoldText text={'mỗi ngày'.normalize('NFC')} {...FOLD} splitBy="word" delay={0.45} style={INHERIT_TYPE} />
+          </span>
+          <span className="sr-only"> cùng {site.name}</span>
+        </h1>
 
-        <div className="mt-5 grid w-full items-center gap-5 lg:mt-6 lg:grid-cols-[1fr_auto_1fr] lg:gap-14">
-          {/* Tiêu đề: slogan thật "Đẹp hơn mỗi ngày" – tầng 2 dùng chữ script (được phép cho slogan) */}
-          <h1 className="justify-self-center text-center lg:justify-self-end lg:text-left">
-            <span className="block font-heading text-[44px] leading-[1.05] font-normal text-ink sm:text-[56px] lg:text-[72px]">
-              <FoldText text={'Đẹp hơn'.normalize('NFC')} {...FOLD} splitBy="char" style={INHERIT_TYPE} />
-            </span>
-            <span className="block font-script text-[60px] leading-[1] font-bold text-rose-deep sm:text-[76px] lg:pl-20 lg:text-[96px]">
-              {/* Tách theo từ để không gãy nét nối của chữ script */}
-              <FoldText text={'mỗi ngày'.normalize('NFC')} {...FOLD} splitBy="word" delay={0.45} style={INHERIT_TYPE} />
-            </span>
-            <span className="sr-only"> cùng {site.name}</span>
-          </h1>
+        <p className="hero-in mt-4 max-w-[520px] text-base leading-relaxed text-white/90 sm:text-[17px]" style={d(160)}>
+          {nb('Phun thêu mày – mí – môi, chăm sóc da, gội đầu dưỡng sinh, nail và làm tóc tại Vũng Tàu. Chủ tiệm trực tiếp làm, tỉ mỉ với từng khách.')}
+        </p>
 
-          <span aria-hidden className="hidden w-px self-stretch bg-pink lg:block" />
-
-          <div className="hero-in flex flex-col items-center text-center lg:items-start lg:text-left" style={d(160)}>
-            <p className="max-w-[440px] text-base leading-relaxed text-muted sm:text-[17px]">
-              {nb('Phun thêu mày – mí – môi, chăm sóc da, gội đầu dưỡng sinh, nail và làm tóc tại Vũng Tàu. Chủ tiệm trực tiếp làm, tỉ mỉ với từng khách.')}
-            </p>
-
-            <div className="mt-5">
-              <ArrowBookButton label="Đặt lịch làm đẹp" />
-            </div>
-          </div>
+        <div className="hero-in mt-6 flex flex-wrap items-center gap-x-5 gap-y-3" style={d(260)}>
+          <ArrowBookButton label="Đặt lịch làm đẹp" />
+          <a href={site.links.tel} className="inline-flex min-h-11 items-center text-[15px] whitespace-nowrap text-white/85 underline-offset-4 transition-colors duration-200 hover:text-white hover:underline">
+            hoặc gọi&nbsp;<strong className="font-semibold text-white">{site.phoneDisplay}</strong>
+          </a>
         </div>
-      </div>
+      </HeroSlider>
     </section>
   )
 }
