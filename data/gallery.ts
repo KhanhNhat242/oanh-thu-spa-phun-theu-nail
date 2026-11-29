@@ -39,18 +39,131 @@ export const heroImages = {
   },
 }
 
-// Khác ảnh Hero (khác trang phục, khác cảnh). Gốc: 928837648 – đã cắt bỏ nửa trái có ảnh chèn + sticker mũi tên
+// Khác ảnh Hero (khác trang phục, khác cảnh). Gốc: 911053073 (nén 1087×1400). Chỉ có 1 sticker tim nhỏ trên kẹp tóc, không che vùng làm.
+// Không ghi "chủ tiệm" vì chưa xác minh người trong ảnh
 export const aboutImage = {
-  src: '/images/site/cham-soc-da-ao-xanh.jpg',
-  alt: 'Kỹ thuật viên mặc áo xanh đang chăm sóc da mặt cho khách tại tiệm, bên cạnh đèn soi và máy chăm sóc da',
+  src: '/images/site/phun-moi-ky-thuat-vien.jpg',
+  alt: 'Kỹ thuật viên búi tóc, đeo khẩu trang và găng tay đen đang phun môi cho khách nằm trên giường, bên cạnh đèn soi',
 }
 
-export const beforeAfter = {
-  lipsAfter: {
-    src: '/images/site/moi-sau-phun.jpg', // gốc: 906490253 (đã xoay 90°)
-    alt: 'Đôi môi sau khi phun tại tiệm, màu đỏ tươi đều màu',
-  },
+/**
+ * Trước / Sau (F3). Nguồn: public/images/beforeafter (ảnh ghép sẵn 2 nửa, dev nhận 28–29/11) → tách mỗi cặp thành
+ * 2 ảnh cùng kích thước 4:5 trong public/images/site/truoc-sau/ để lớp trượt khớp nhau.
+ * // DEMO: chờ tiệm xác nhận – chưa xác minh là khách của tiệm (khác bộ ảnh Facebook trong library) → luôn hiện nhãn "Ảnh minh hoạ".
+ * Đã LOẠI: 0709b185 (dưỡng trắng da tay – không thuộc 5 nhóm), 117348d8 (ảnh lộn ngược, dính giao diện camera),
+ * 7b52ebe8 + cfbf2411 (ảnh "sau" có trang điểm/đổi kiểu tóc – so sánh không trung thực),
+ * a6d76060 + 2 ảnh download111 (chỉ 325–382px, vỡ nét).
+ * Nhãn chữ in sẵn đã cắt bỏ: "Before/After" (nail-2), "Trước/Sau khi phun" (phun-may-2).
+ */
+export interface BeforeAfterCase {
+  id: string
+  serviceId: ServiceId
+  /** Tình trạng trước khi làm – chỉ mô tả điều thấy được trong ảnh */
+  condition: string
+  /** Dịch vụ thực hiện – hạng mục con trong 5 nhóm */
+  solution: string
+  before: { src: string; alt: string }
+  after: { src: string; alt: string }
 }
+
+const pair = (id: string, before: string, after: string) => ({
+  before: { src: `/images/site/truoc-sau/${id}-truoc.jpg`, alt: before },
+  after: { src: `/images/site/truoc-sau/${id}-sau.jpg`, alt: after },
+})
+
+export const beforeAfterCases: BeforeAfterCase[] = [
+  {
+    id: 'phun-may-2', // gốc: ffe45958
+    serviceId: 'phun-theu',
+    condition: 'Mày mảnh, đuôi mày thiếu nét',
+    solution: 'Phun thêu mày',
+    ...pair('phun-may-2', 'Cận cảnh lông mày mảnh, đuôi mày thưa', 'Cận cảnh lông mày sau khi phun, dáng đều và đầy đặn'),
+  },
+  {
+    id: 'phun-may-1', // gốc: 11af7224
+    serviceId: 'phun-theu',
+    condition: 'Mày thưa, nhạt màu',
+    solution: 'Phun thêu mày',
+    ...pair('phun-may-1', 'Lông mày thưa và nhạt, có đường kẻ định dáng trước khi làm', 'Lông mày sau khi phun thêu, dáng rõ và đậm màu hơn'),
+  },
+  {
+    id: 'cham-soc-da-1', // gốc: 7d4882ea
+    serviceId: 'cham-soc-da',
+    condition: 'Da sạm, nhiều đốm nâu',
+    solution: 'Chăm sóc da',
+    ...pair('cham-soc-da-1', 'Gò má có nhiều đốm nâu, da sạm màu', 'Gò má sau liệu trình chăm sóc da, da đều màu và sáng hơn'),
+  },
+  {
+    id: 'cham-soc-da-2', // gốc: b86b9fd9
+    serviceId: 'cham-soc-da',
+    condition: 'Mụn viêm vùng má',
+    solution: 'Chăm sóc da, nặn mụn',
+    ...pair('cham-soc-da-2', 'Má và cằm có nhiều nốt mụn viêm đỏ', 'Má và cằm sau liệu trình, mụn đã giảm rõ'),
+  },
+  {
+    id: 'cham-soc-da-3', // gốc: f4fa5121
+    serviceId: 'cham-soc-da',
+    condition: 'Da sần, nhiều mụn ẩn',
+    solution: 'Chăm sóc da, nặn mụn',
+    ...pair('cham-soc-da-3', 'Cận cảnh vùng da sần với nhiều mụn ẩn nhỏ', 'Cận cảnh cùng vùng da sau liệu trình, mặt da mịn hơn'),
+  },
+  {
+    id: 'cham-soc-da-4', // gốc: dc7b4d78
+    serviceId: 'cham-soc-da',
+    condition: 'Da xỉn màu, có mụn trán',
+    solution: 'Chăm sóc da, nặn mụn',
+    ...pair('cham-soc-da-4', 'Gương mặt nhìn thẳng, da xỉn màu và có mụn ở trán', 'Cùng gương mặt sau liệu trình, da sáng và đều màu hơn'),
+  },
+  {
+    id: 'triet-long-1', // gốc: 64b86258
+    serviceId: 'nail-makeup',
+    condition: 'Lông chân nhiều',
+    solution: 'Triệt lông body',
+    ...pair('triet-long-1', 'Cẳng chân có nhiều lông', 'Cẳng chân sau khi triệt lông, da mịn'),
+  },
+  {
+    id: 'triet-long-2', // gốc: b8d3e3f5
+    serviceId: 'nail-makeup',
+    condition: 'Lông tay rậm',
+    solution: 'Triệt lông body',
+    ...pair('triet-long-2', 'Cánh tay có lông rậm', 'Cánh tay sau khi triệt lông, da mịn'),
+  },
+  {
+    id: 'nail-1', // gốc: e0151f47
+    serviceId: 'nail-makeup',
+    condition: 'Móng khô, ố vàng',
+    solution: 'Chăm sóc móng',
+    ...pair('nail-1', 'Móng tay khô, mặt móng ố vàng và sần', 'Móng tay sau khi chăm sóc, mặt móng sạch và bóng'),
+  },
+  {
+    id: 'nail-2', // gốc: ab4e8f18
+    serviceId: 'nail-makeup',
+    condition: 'Móng ngắn, mép móng chưa đều',
+    solution: 'Làm nail',
+    ...pair('nail-2', 'Móng tay ngắn, mép móng chưa đều', 'Móng tay sau khi làm, dáng móng gọn và đều'),
+  },
+  {
+    id: 'toc-1', // gốc: 1395f4e9
+    serviceId: 'toc',
+    condition: 'Tóc khô, màu cũ loang',
+    solution: 'Nhuộm tóc',
+    ...pair('toc-1', 'Mái tóc dài khô, màu nhuộm cũ loang lổ', 'Mái tóc sau khi nhuộm màu nâu khói, đều màu và bóng'),
+  },
+  {
+    id: 'toc-2', // gốc: 8d5e1882 (2 nửa lệch nhau, cắt tay)
+    serviceId: 'toc',
+    condition: 'Tóc vàng loang, chân tóc đen',
+    solution: 'Nhuộm tóc',
+    ...pair('toc-2', 'Tóc vàng loang, phần chân tóc đã mọc đen', 'Tóc sau khi nhuộm màu nâu khói, đều màu từ chân tới ngọn'),
+  },
+  {
+    id: 'toc-3', // gốc: d888ee1b
+    serviceId: 'toc',
+    condition: 'Tóc xoăn rối, khô xơ',
+    solution: 'Duỗi tóc',
+    ...pair('toc-3', 'Mái tóc ngang vai xoăn rối và khô', 'Mái tóc sau khi duỗi, thẳng và suôn mượt'),
+  },
+]
 
 export const gallery: GalleryImage[] = [
   {
@@ -82,6 +195,17 @@ export const gallery: GalleryImage[] = [
     src: '/images/site/moi-can-canh.jpg', // gốc: 914282123
     alt: 'Cận cảnh đôi môi đỏ tươi sau khi phun',
     caption: 'Màu môi tươi tắn',
+  },
+  {
+    // Gốc: 928837648 – đã cắt bỏ nửa trái có ảnh chèn + sticker mũi tên. Không ghi "chủ tiệm" vì chưa xác minh
+    src: '/images/site/cham-soc-da-ao-xanh.jpg',
+    alt: 'Kỹ thuật viên mặc áo xanh đang chăm sóc da mặt cho khách tại tiệm, bên cạnh đèn soi và máy chăm sóc da',
+    caption: 'Chăm sóc da tại tiệm',
+  },
+  {
+    src: '/images/site/moi-sau-phun.jpg', // gốc: 906490253 (đã xoay 90°)
+    alt: 'Cận cảnh đôi môi màu đỏ cam vừa phun xong, bàn tay đeo găng đen giữ nhẹ bên cạnh',
+    caption: 'Môi vừa phun xong',
   },
 ]
 

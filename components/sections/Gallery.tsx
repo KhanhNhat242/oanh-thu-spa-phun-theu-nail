@@ -9,20 +9,21 @@ import { nb } from '@/lib/text'
 import { btnPrimary } from '@/lib/ui'
 
 /**
- * Vị trí từng ảnh trong collage (index = vị trí trong data/gallery.ts).
- * className: mobile (lưới 2 cột) + desktop (cột/hàng lưới 12×27). frame: khung màu lệch phía sau.
+ * Vị trí từng ảnh trong collage kiểu bìa sau tạp chí (ảnh mẫu khách gửi 29/11): 3 cột ảnh so le, ảnh lớn ở giữa.
+ * index = vị trí trong data/gallery.ts. className: mobile (lưới 2 cột) + desktop (lưới 12 cột × 28 hàng 24px).
  */
-const SLOTS: { index: number; className: string; frame: string; position?: string }[] = [
-  // C – ảnh lớn: khu gội đầu (thấy rõ không gian)
-  { index: 1, className: 'col-span-2 aspect-[4/3] lg:aspect-auto lg:col-span-6 lg:col-start-5 lg:row-span-11 lg:row-start-3', frame: '-top-4 -right-4 h-3/4 w-1/2', position: '50% 35%' },
-  // D – ảnh ngang: bảng hiệu + góc chăm sóc da
-  { index: 0, className: 'col-span-2 aspect-[16/9] lg:aspect-auto lg:col-span-4 lg:col-start-1 lg:row-span-5 lg:row-start-12', frame: '-top-3 -left-3 h-2/3 w-1/3', position: '50% 22%' },
-  // E – ảnh dọc bên phải
-  { index: 2, className: 'aspect-[3/4] lg:aspect-auto lg:col-span-3 lg:col-start-8 lg:row-span-7 lg:row-start-15', frame: '-right-4 -bottom-4 h-1/2 w-2/3', position: '60% 40%' },
-  // F – ảnh dọc cao bên trái
-  { index: 3, className: 'aspect-[3/4] lg:aspect-auto lg:col-span-3 lg:col-start-2 lg:row-span-10 lg:row-start-18', frame: '-bottom-4 -left-4 h-1/3 w-1/2', position: '50% 40%' },
-  // G – ảnh vuông ở giữa
-  { index: 4, className: 'aspect-square lg:aspect-auto lg:col-span-3 lg:col-start-5 lg:row-span-6 lg:row-start-14', frame: 'hidden', position: '50% 50%' },
+const SLOTS: { index: number; className: string; position?: string }[] = [
+  // Cột trái – dưới khối chữ, các ảnh lệch nhẹ để không thẳng hàng như lưới
+  { index: 2, className: 'aspect-[4/3] lg:aspect-auto lg:col-span-3 lg:col-start-1 lg:row-span-7 lg:row-start-6', position: '50% 45%' },
+  { index: 4, className: 'aspect-[4/3] lg:aspect-auto lg:col-span-2 lg:col-start-2 lg:row-span-6 lg:row-start-14', position: '50% 50%' },
+  { index: 5, className: 'aspect-[4/3] lg:aspect-auto lg:col-span-3 lg:col-start-1 lg:row-span-6 lg:row-start-22', position: '50% 55%' },
+  // Cột giữa – ảnh ngang trên, ảnh lớn (khu gội đầu – thấy rõ không gian), ảnh ngang dưới
+  { index: 7, className: 'col-span-2 aspect-[16/9] lg:aspect-auto lg:col-span-5 lg:col-start-4 lg:row-span-6 lg:row-start-1', position: '50% 50%' },
+  { index: 1, className: 'col-span-2 aspect-[4/3] lg:aspect-auto lg:col-span-5 lg:col-start-4 lg:row-span-12 lg:row-start-7', position: '50% 35%' },
+  { index: 0, className: 'col-span-2 aspect-[16/9] lg:aspect-auto lg:col-span-4 lg:col-start-4 lg:row-span-8 lg:row-start-20', position: '50% 22%' },
+  // Cột phải – ảnh dọc cao, ảnh ngang
+  { index: 6, className: 'aspect-[3/4] lg:aspect-auto lg:col-span-3 lg:col-start-9 lg:row-span-11 lg:row-start-3', position: '50% 25%' },
+  { index: 3, className: 'aspect-[3/4] lg:aspect-auto lg:col-span-4 lg:col-start-9 lg:row-span-7 lg:row-start-15', position: '50% 40%' },
 ]
 
 function PhotoButton({ index, position, onOpen }: { index: number; position?: string; onOpen: (i: number, el: HTMLElement) => void }) {
@@ -93,47 +94,38 @@ export default function Gallery() {
   return (
     <>
       {/*
-        Collage kiểu tạp chí (theo ảnh mẫu, giữ ảnh màu thật + bảng màu của trang).
-        Mobile: lưới 2 cột đơn giản. Desktop (≥1024px): lưới 11 cột, hàng 28px, đặt vị trí từng khối.
+        Bìa sau tạp chí (ảnh mẫu khách gửi 29/11): tên lớn căn giữa trên cùng, dưới là 3 cột ảnh so le.
+        Cả "trang bìa" giới hạn 1240px để ảnh không bị kéo dẹt trên màn rộng.
       */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-11 lg:grid-rows-[repeat(27,28px)] lg:gap-x-4 lg:gap-y-3">
-        {/* A – khối màu chứa tiêu đề */}
-        <div className="col-span-2 flex flex-col justify-between bg-rose-deep p-6 text-white sm:p-8 lg:col-span-3 lg:col-start-2 lg:row-span-11 lg:row-start-1 lg:p-7">
-          <div>
-            <h2 className="font-heading text-[28px] leading-[1.15] font-semibold sm:text-[32px]">{nb('Không gian tiệm nhỏ ấm cúng')}</h2>
-            <p className="mt-4 text-base leading-relaxed text-white/90">
+      <div className="mx-auto max-w-[1240px]">
+        <div className="mb-8 text-center lg:mb-11">
+          <h2 className="font-heading text-[40px] leading-none font-bold tracking-[0.02em] text-ink uppercase sm:text-[56px] lg:text-[80px]">
+            {nb('Không gian tiệm')}
+          </h2>
+          <p className="mt-2 font-heading text-[22px] font-semibold text-rose-deep italic sm:text-[26px] lg:text-[30px]">Vũng&nbsp;Tàu</p>
+        </div>
+
+        {/* Mobile: lưới 2 cột đơn giản. Desktop (≥1024px): lưới 12 cột, hàng 24px, đặt vị trí từng khối. */}
+        <div className="grid grid-flow-row-dense grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-[repeat(28,24px)] lg:gap-x-5 lg:gap-y-3">
+          {/* Khối chữ nhỏ góc trên trái (vị trí dòng thông tin trên bìa tạp chí) */}
+          <div className="col-span-2 lg:col-span-2 lg:col-start-2 lg:row-span-5 lg:row-start-1">
+            <p className="text-[13px] font-semibold tracking-[0.12em] text-muted uppercase">Ảnh thật tại tiệm</p>
+            <p className="mt-2 text-base leading-relaxed text-ink">
               {nb('Góc làm đẹp sạch sẽ, sáng sủa, nơi bạn được thư giãn trọn vẹn mỗi lần ghé.')}
             </p>
           </div>
-          <p className="mt-8 font-heading text-[44px] leading-none font-medium sm:text-[52px]">Vũng&nbsp;Tàu</p>
-        </div>
 
-        {/* B – nhãn nhỏ */}
-        <div className="col-span-2 self-end lg:col-span-5 lg:col-start-5 lg:row-span-2 lg:row-start-1">
-          <p className="text-sm font-medium tracking-[0.14em] text-muted uppercase">Không gian tiệm</p>
-          <p className="text-base font-bold tracking-[0.06em] text-ink uppercase">Ảnh thật tại tiệm</p>
-        </div>
+          {SLOTS.map((slot) => (
+            <div key={slot.index} className={`relative ${slot.className}`}>
+              <PhotoButton index={slot.index} position={slot.position} onOpen={open} />
+            </div>
+          ))}
 
-        {SLOTS.map((slot) => (
-          <div key={slot.index} className={`relative isolate ${slot.className}`}>
-            {/* Khung màu lệch phía sau ảnh (chỉ desktop) */}
-            <span aria-hidden className={`absolute -z-10 hidden bg-pink/45 lg:block ${slot.frame}`} />
-            <PhotoButton index={slot.index} position={slot.position} onOpen={open} />
+          {/* Góc dưới phải – lối đặt lịch (thay vị trí mã vạch trên bìa mẫu) */}
+          <div className="col-span-2 flex flex-col items-center justify-end text-center lg:items-start lg:text-left lg:col-span-4 lg:col-start-9 lg:row-span-5 lg:row-start-23">
+            <p className="font-script text-[32px] leading-none text-rose-deep lg:text-[36px]">Đẹp hơn mỗi ngày</p>
+            <BookButton className={`${btnPrimary} mt-4`}>Ghé tiệm – đặt lịch trước</BookButton>
           </div>
-        ))}
-
-        {/* H – khối dọc chữ xoay */}
-        <div className="flex aspect-square items-center justify-center bg-rose-deep lg:aspect-auto lg:col-span-2 lg:col-start-5 lg:row-span-7 lg:row-start-21">
-          <span className="font-heading text-[22px] leading-none font-medium tracking-[0.06em] whitespace-nowrap text-white sm:text-[30px] lg:-rotate-90 lg:text-[40px] lg:tracking-[0.08em]">
-            OANH THƯ
-          </span>
-        </div>
-
-        {/* I – chú thích + hành động */}
-        <div className="col-span-2 flex flex-col items-start justify-center lg:col-span-4 lg:col-start-8 lg:row-span-6 lg:row-start-22">
-          <p className="font-script text-[34px] leading-none text-rose-deep lg:text-[40px]">Đẹp hơn mỗi ngày</p>
-          <p className="mt-1 font-heading text-[30px] leading-tight font-medium tracking-[0.04em] text-ink uppercase lg:text-[34px]">Không gian tiệm</p>
-          <BookButton className={`${btnPrimary} mt-5`}>Ghé tiệm – đặt lịch trước</BookButton>
         </div>
       </div>
 

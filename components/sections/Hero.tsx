@@ -45,12 +45,9 @@ export default function Hero() {
     <section
       id="hero"
       aria-label="Giới thiệu nhanh"
-      className="relative min-h-svh overflow-hidden bg-ink text-white lg:h-svh lg:min-h-[640px]"
+      className="relative min-h-svh overflow-hidden bg-ink text-white lg:h-[min(100svh,900px)] lg:min-h-[640px]"
     >
       <HeroSlider>
-        <p className="hero-in inline-flex items-center gap-2 rounded-full border border-white/30 bg-ink/40 py-1.5 pr-4 pl-3 text-[13px] font-medium text-white sm:text-sm">
-          <MapPinIcon className="h-4 w-4" /> {site.area}
-        </p>
 
         {/* Tiêu đề: slogan thật "Đẹp hơn mỗi ngày" – tầng 2 dùng chữ script (được phép cho slogan) */}
         <h1 className="mt-4 lg:mt-5">

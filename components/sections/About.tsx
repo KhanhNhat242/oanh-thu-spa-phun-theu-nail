@@ -14,7 +14,7 @@ const usps = [
 
 /**
  * Mảnh ghép theo mẫu khách gửi (bố cục mảnh ghép Hero cũ): cụm ô lớn cột 4–7, ô phụ cột 2–3 và 8–10, ô nhỏ lẻ mép trái.
- * Ảnh dọc có kỹ thuật viên lệch trái → phóng rộng 110% (IMG_WIDTH) để chủ thể dịch vào cụm ô giữa: búi tóc ô trên, gương mặt ô giữa, đôi tay ô dưới.
+ * Ảnh dọc có kỹ thuật viên gần giữa khung → giữ object-center: búi tóc ô trên, gương mặt ô giữa, đôi tay ô dưới.
  */
 const TILES: MosaicTile[] = [
   [4, 4, 1, 4], // giữa – trên (lớn nhất)
@@ -27,7 +27,6 @@ const TILES: MosaicTile[] = [
   [8, 2, 2, 3], // phải – trên
   [8, 3, 5, 4], // phải – dưới
 ]
-const IMG_WIDTH = 110
 
 /**
  * Section 2 – Giới thiệu & USP · nền trắng · 104px / 64px
@@ -73,9 +72,8 @@ export default function About() {
             src={aboutImage.src}
             alt={aboutImage.alt}
             tiles={TILES}
-            imgWidth={IMG_WIDTH}
-            sizes="(min-width: 1024px) 880px, 110vw"
-            imgClassName="object-cover object-[0%_50%]"
+            sizes="(min-width: 1024px) 820px, 100vw"
+            imgClassName="object-cover object-center"
           />
         </div>
       </div>

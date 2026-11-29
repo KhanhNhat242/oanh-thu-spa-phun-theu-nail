@@ -15,7 +15,7 @@ export default function Contact() {
 
   return (
     <Section id="lien-he" label="Liên hệ" className="bg-white py-[60px] lg:py-[96px]">
-      <SectionHeading title="Ghé tiệm hoặc liên hệ ngay" desc="Gọi điện, nhắn Zalo hay ghé thẳng tiệm, Oanh Thư luôn sẵn lòng tư vấn cho bạn." />
+      <SectionHeading centerMobile title="Ghé tiệm hoặc liên hệ ngay" desc="Gọi điện, nhắn Zalo hay ghé thẳng tiệm, Oanh Thư luôn sẵn lòng tư vấn cho bạn." />
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:gap-6">
         {/* NAP */}

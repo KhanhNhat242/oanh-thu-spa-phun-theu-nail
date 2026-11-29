@@ -34,12 +34,15 @@ export function SectionHeading({
   desc,
   className = '',
   center = false,
+  centerMobile = false,
 }: {
   title: string
   desc?: string
   className?: string
   /** Tiêu đề và mô tả xếp 2 dòng, căn giữa ngang – chỉ dùng khi khách yêu cầu (hiện: Ưu đãi) */
   center?: boolean
+  /** Căn giữa trên mobile/tablet, desktop vẫn căn trái 2 cột – chỉ dùng khi khách yêu cầu (hiện: Liên hệ) */
+  centerMobile?: boolean
 }) {
   if (center) {
     return (
@@ -49,13 +52,14 @@ export function SectionHeading({
       </div>
     )
   }
+  const mobileCenter = centerMobile ? 'mx-auto text-center lg:mx-0 lg:text-left' : ''
   return (
     <div className={`mb-8 grid gap-4 lg:mb-11 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:items-end lg:gap-12 ${className}`}>
-      <h2 className="max-w-[620px] font-heading text-[30px] leading-[1.15] font-semibold text-ink sm:text-[36px] lg:text-[42px]">
+      <h2 className={`max-w-[620px] ${mobileCenter} font-heading text-[30px] leading-[1.15] font-semibold text-ink sm:text-[36px] lg:text-[42px]`}>
         {nb(title)}
       </h2>
       {desc && (
-        <div className="max-w-[560px] lg:pb-1.5">
+        <div className={`max-w-[560px] lg:pb-1.5 ${mobileCenter}`}>
           <p className="text-base leading-relaxed text-muted sm:text-[17px]">{nb(desc)}</p>
         </div>
       )}

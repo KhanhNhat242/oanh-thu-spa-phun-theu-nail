@@ -146,16 +146,6 @@ export default function PriceList() {
             ))}
           </div>
         </div>
-
-        <div className="mt-10 flex flex-col items-start gap-4 border-t border-pink/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-[460px] text-[15px] leading-relaxed text-muted">
-            {pricesAreDemo && <strong className="font-semibold text-rose-deep">[DEMO] Giá mẫu. </strong>}
-            Liên hệ trực tiếp hoặc nhắn Zalo <span className="whitespace-nowrap">{site.phoneDisplay}</span> để được báo giá chính xác theo tình trạng thực&nbsp;tế.
-          </p>
-          <BookButton serviceId={active} className={`${btnPrimary} shrink-0`}>
-            Đặt lịch nhóm này
-          </BookButton>
-        </div>
       </div>
     </div>
   )

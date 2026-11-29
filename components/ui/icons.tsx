@@ -107,6 +107,13 @@ export const ChevronIcon = (p: P) => (
   </svg>
 )
 
+/** Tay kéo thanh so sánh Trước/Sau: 2 mũi tên trái – phải */
+export const SliderHandleIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m9 7-5 5 5 5M15 7l5 5-5 5" />
+  </svg>
+)
+
 /** Vương miện nhỏ – lấy cảm hứng từ ấn phẩm logo gốc của tiệm */
 export const CrownIcon = (p: P) => (
   <svg viewBox="0 0 32 20" width={32} height={20} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" aria-hidden {...p}>

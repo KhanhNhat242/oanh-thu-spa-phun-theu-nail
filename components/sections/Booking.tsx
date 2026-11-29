@@ -18,10 +18,11 @@ export default function Booking() {
     <Section id="dat-lich" label="Đặt lịch hẹn" className="bg-blush py-[72px] lg:py-[112px]">
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
         <div className="lg:sticky lg:top-28">
-          <h2 className="font-heading text-[30px] leading-[1.15] font-semibold text-ink sm:text-[36px] lg:text-[42px]">
+          {/* Mobile/tablet: tiêu đề + mô tả căn giữa (khách yêu cầu 29/11); desktop giữ căn trái cạnh form */}
+          <h2 className="text-center font-heading text-[30px] leading-[1.15] font-semibold text-ink sm:text-[36px] lg:text-left lg:text-[42px]">
             {nb('Đặt lịch hẹn chỉ trong 1 phút')}
           </h2>
-          <p className="mt-4 max-w-[480px] text-base leading-relaxed text-muted sm:text-[17px]">
+          <p className="mx-auto mt-4 max-w-[480px] text-center text-base lg:mx-0 lg:text-left leading-relaxed text-muted sm:text-[17px]">
             {nb('Chọn dịch vụ, ngày và khung giờ phù hợp. Tiệm sẽ gọi lại xác nhận để giữ chỗ cho bạn, nhất là những ngày cận lễ.')}
           </p>
 

@@ -25,7 +25,6 @@ export default function Promotions() {
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-center text-sm text-muted">{nb('Nội dung ưu đãi đang là bản mẫu, chờ tiệm xác nhận trước khi áp dụng.')}</p>
     </Section>
   )
 }

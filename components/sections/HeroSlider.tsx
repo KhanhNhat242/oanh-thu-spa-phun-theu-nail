@@ -90,27 +90,7 @@ export default function HeroSlider({ children }: { children: ReactNode }) {
         <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
           <div>{children}</div>
 
-          {/* Thẻ thông tin ảnh đang chiếu (desktop) */}
-          <div aria-live="polite" className="hidden rounded-[20px] border border-white/15 bg-ink/75 p-6 text-white shadow-lift lg:block">
-            <div key={active} className="lightbox-fade">
-              <p className="text-[13px] font-semibold tracking-[0.14em] text-white/75 uppercase tabular-nums">
-                Ảnh {pad(active + 1)} / {pad(N)}
-              </p>
-              <p className="mt-3 font-heading text-[30px] leading-tight">{nb(s.title)}</p>
-              <p className="mt-1 text-base text-white/80">{nb(s.caption)}</p>
-              <div className="mt-5 border-t border-white/15 pt-3">
-                {s.serviceId ? (
-                  <BookButton serviceId={s.serviceId} className={linkCls}>
-                    Đặt lịch {s.title.toLowerCase()} <ArrowRightIcon className="h-4 w-4" />
-                  </BookButton>
-                ) : (
-                  <a href="#dich-vu" className={linkCls}>
-                    Xem 5 nhóm dịch vụ <ArrowRightIcon className="h-4 w-4" />
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
+
         </div>
 
         {/* Thanh tiến trình theo từng ảnh – bấm để chuyển */}

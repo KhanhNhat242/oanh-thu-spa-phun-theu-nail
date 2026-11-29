@@ -132,7 +132,7 @@ Header (logo + menu + nút Đặt lịch) → Hero → Giới thiệu/USP → D�
 | 2 | Giờ mở cửa | Giờ mẫu, đánh dấu DEMO |
 | 3 | Địa chỉ chi tiết | Lấy từ Google Maps nếu xem được; nếu không, chỉ ghi "Vũng Tàu, TP. Hồ Chí Minh" |
 | 4 | Nội dung ưu đãi | Ưu đãi mẫu, đánh dấu DEMO |
-| 5 | Ảnh trước/sau | Lọc trong `public/images/library`; thiếu thì placeholder |
+| 5 | Ảnh trước/sau | 29/11: dùng 13 cặp ảnh trong `public/images/beforeafter` (ảnh ghép sẵn, **không thuộc** kho ảnh Facebook của tiệm, có ảnh mang chữ tiếng Anh "Before/After") – gắn nhãn "Ảnh minh hoạ" + DEMO. Cần tiệm xác nhận nguồn/quyền dùng, hoặc gửi ảnh trước/sau thật của khách đồng ý chia sẻ. Nhóm Gội đầu chưa có ảnh nên tab ẩn |
 | 6 | Giới thiệu tiệm / câu chuyện chủ tiệm | Viết ngắn dựa trên USP, không bịa số năm kinh nghiệm, chứng chỉ, giải thưởng |
 | 7 | Đánh giá khách hàng | **Không** tạo review giả có tên người thật. Nếu cần, dùng ảnh chụp bình luận thật từ Facebook hoặc bỏ section |
 | 8 | Link Messenger | Suy ra từ ID, phải test |
@@ -171,3 +171,8 @@ Header (logo + menu + nút Đặt lịch) → Hero → Giới thiệu/USP → D�
 | 28/11/2026 | Dev | Dịch vụ: đổi carousel chạy theo cuộn (sticky) sang coverflow kéo/vuốt theo mẫu motion-plus khách gửi – tự viết lại hiệu ứng, không thêm thư viện; thêm nút ‹ › và phím mũi tên |
 | 28/11/2026 | Dev | Dịch vụ: carousel coverflow chạy lại theo cuộn trang (sticky, tự chuyển thẻ kế tiếp kèm hiệu ứng trượt); tiêu đề căn giữa, nội dung thẻ chuyển xuống dưới carousel và căn giữa; bỏ nhãn "Ảnh minh hoạ" trên thẻ 4, 5 (khách yêu cầu) |
 | 28/11/2026 | Dev | Hero làm lại theo ảnh mẫu khách gửi: ảnh tiệm phủ toàn màn chạy slider 4 ảnh (hero1–4), mỗi ảnh 5s có zoom nhẹ, thanh tiến trình 4 chặng ở đáy, thẻ thông tin ảnh bên phải, nút tạm dừng; header trong Hero chuyển chữ trắng. Ảnh 1 cắt lại từ bản gốc `hero-banner.png` (hero1.jpg chỉ 1400×420, vỡ khi phủ màn). Ảnh 2–4 có dấu Gemini (mục 10 – 8e) |
+| 29/11/2026 | Dev | Giới thiệu: đổi ảnh mảnh ghép bên phải sang ảnh phun môi tại tiệm (gốc 911053073 → `phun-moi-ky-thuat-vien.jpg`), giữ nguyên bố cục ô; bỏ phóng rộng 110% vì chủ thể đã nằm giữa ảnh |
+| 29/11/2026 | Dev | Trước/Sau làm lại theo mẫu code khách gửi: tab dịch vụ + khung so sánh kéo được + chú thích ca + danh sách ca. Dùng 13 cặp ảnh từ `public/images/beforeafter` (tách thành cặp 4:5, cắt bỏ chữ in sẵn), loại 7 ảnh (ngoài 5 nhóm, ảnh "sau" có trang điểm, vỡ nét, lộn ngược). Ảnh chưa xác minh là khách của tiệm → nhãn "Ảnh minh hoạ" (mục 10 – 5) |
+| 29/11/2026 | Dev | Bảng giá: bỏ khung trắng quanh thẻ hồng – section nền blush tràn viền, kẻ đường hồng mảnh ở mép trên để tách khỏi Dịch vụ; Trước/Sau đổi sang nền trắng để giữ luân phiên trắng ↔ hồng (khách chọn) |
+| 29/11/2026 | Dev | Trước/Sau: tiêu đề "Hình ảnh trước – sau" và thanh tab căn giữa ngang (khách yêu cầu) |
+| 29/11/2026 | Dev | Không gian làm lại theo ảnh mẫu bìa sau tạp chí khách gửi: tiêu đề lớn căn giữa, 3 cột ảnh so le, ảnh lớn ở giữa; thêm 2 ảnh thật chưa dùng (`cham-soc-da-ao-xanh.jpg`, `moi-sau-phun.jpg`) cho đủ 8 khung; bỏ khung màu lệch + chữ xoay dọc. Hero desktop giới hạn cao tối đa 900px (khách yêu cầu – màn lớn không để Hero chiếm quá cao) |
