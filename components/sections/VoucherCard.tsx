@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import BookButton from '@/components/ui/BookButton'
 import { MapPinIcon, PhoneIcon } from '@/components/ui/icons'
 import Logo from '@/components/ui/Logo'
-import type { Promotion } from '@/data/promotions'
-import { site } from '@/data/site'
+import { useContent } from '@/components/providers/ContentProvider'
+import { Editable, useEditFor } from '@/components/cms/edit'
+import { ServiceSelect } from '@/components/admin/fields'
+import type { Promotion } from '@/lib/cms/types'
 import { nb } from '@/lib/text'
 import { btnPrimary } from '@/lib/ui'
 
@@ -46,6 +48,9 @@ const CLOSED_BACK = 'translate(16px, -16px) rotate(3deg) scale(1)'
  * không đụng `transform` dùng để bay ra giữa, và không đặt trên thẻ cha (sẽ phá `position: fixed` của nền tối).
  */
 export default function VoucherCard({ promo, index }: { promo: Promotion; index: number }) {
+  const { site } = useContent()
+  const ed = useEditFor(['promotions'])
+  const base = ['promotions', 'items', index]
   const [open, setOpen] = useState(false)
   const [target, setTarget] = useState<string>(CLOSED_BACK)
   const boxRef = useRef<HTMLDivElement>(null)
@@ -112,6 +117,83 @@ export default function VoucherCard({ promo, index }: { promo: Promotion; index:
     transition: `transform ${ms}ms ${EASE}, box-shadow ${ms}ms ${EASE}, z-index 0ms linear ${open ? 0 : CLOSE_MS}ms`,
   } as CSSProperties
 
+  const highlight = <Editable path={[...base, 'highlight']} value={promo.highlight} label="Giá trị nổi bật" />
+  const frontInner = (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-6 lg:p-7">
+        {/* Logo mini màu trắng – như góc trên danh thiếp */}
+        <span className="-mb-2 origin-top-left scale-[0.8] self-start brightness-0 invert">
+          <Logo />
+        </span>
+
+        <span className="block">
+          <span className="flex flex-wrap items-baseline gap-x-3">
+            <span className="font-script text-[30px] leading-none sm:text-[36px]">Ưu đãi</span>
+            <span className="font-heading text-[34px] leading-none font-medium tracking-[0.04em] uppercase sm:text-[42px]">{highlight}</span>
+          </span>
+          <span className="mt-2 block text-[13px] font-semibold tracking-[0.14em] text-white/90 uppercase sm:text-sm">
+            <Editable path={[...base, 'title']} value={promo.title} label="Tên ưu đãi">
+              {nb(promo.title)}
+            </Editable>
+          </span>
+        </span>
+
+        {/* Hàng liên hệ ở đáy – đặc trưng danh thiếp */}
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/40 pt-3 text-[13px] text-white/90">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <PhoneIcon className="h-3.5 w-3.5" /> {site.phoneDisplay}
+          </span>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <MapPinIcon className="h-3.5 w-3.5" /> Vũng Tàu
+          </span>
+        </span>
+      </span>
+      <span className="w-[30%] shrink-0 sm:w-[34%]">
+        <Pattern seed={index} />
+      </span>
+    </>
+  )
+  const backInner = (
+    <>
+      <div>
+        <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Mẫu · Demo · {site.brand}</p>
+        <h3 className="mt-1.5 font-heading text-[21px] leading-tight font-semibold text-ink sm:text-2xl">
+          {ed ? promo.highlight : highlight} — {nb(promo.title)}
+        </h3>
+        <p className="mt-2 text-[15px] leading-relaxed text-muted">
+          <Editable path={[...base, 'desc']} value={promo.desc} multiline label="Nội dung ưu đãi">
+            {nb(promo.desc)}
+          </Editable>
+        </p>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <BookButton serviceId={promo.serviceId} note={`Ưu đãi: ${promo.title}`} className={`${btnPrimary} min-h-11 px-5 text-[15px]`}>
+          Nhận ưu đãi
+        </BookButton>
+        <span className="text-sm text-muted">
+          <Editable path={[...base, 'note']} value={promo.note} placeholder="Ghi chú (vd. cách nhận ưu đãi)" label="Ghi chú">
+            {nb(promo.note)}
+          </Editable>
+        </span>
+      </div>
+    </>
+  )
+
+  // Trang quản trị: 2 mặt phiếu nằm yên cạnh nhau để gõ chữ (không bay ra giữa, không nổi bồng bềnh)
+  if (ed) {
+    return (
+      <div className="grid gap-4 pt-5">
+        <div className="relative flex aspect-[1.3] overflow-hidden rounded-[6px] bg-rose-deep text-white shadow-lift sm:aspect-[1.6] lg:aspect-[1.7]">{frontInner}</div>
+        <article className="flex flex-col justify-between rounded-[6px] border border-pink bg-white p-5 shadow-soft sm:p-6">
+          {backInner}
+          <div className="mt-4 border-t border-pink/60 pt-4">
+            <ServiceSelect label="Nút “Nhận ưu đãi” chọn sẵn dịch vụ" value={promo.serviceId} onChange={(v) => ed.set([...base, 'serviceId'], v)} />
+          </div>
+        </article>
+      </div>
+    )
+  }
+
   return (
     <div data-open={open} className="pt-5 pr-5">
       {/* Nền tối khi phiếu đang ở giữa màn hình */}
@@ -143,35 +225,7 @@ export default function VoucherCard({ promo, index }: { promo: Promotion; index:
             open ? 'scale-[0.97] opacity-60' : 'scale-100 opacity-100'
           }`}
         >
-          <span className="flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-6 lg:p-7">
-            {/* Logo mini màu trắng – như góc trên danh thiếp */}
-            <span className="-mb-2 origin-top-left scale-[0.8] self-start brightness-0 invert">
-              <Logo />
-            </span>
-
-            <span className="block">
-              <span className="flex flex-wrap items-baseline gap-x-3">
-                <span className="font-script text-[30px] leading-none sm:text-[36px]">Ưu đãi</span>
-                <span className="font-heading text-[34px] leading-none font-medium tracking-[0.04em] uppercase sm:text-[42px]">
-                  {promo.highlight}
-                </span>
-              </span>
-              <span className="mt-2 block text-[13px] font-semibold tracking-[0.14em] text-white/90 uppercase sm:text-sm">{nb(promo.title)}</span>
-            </span>
-
-            {/* Hàng liên hệ ở đáy – đặc trưng danh thiếp */}
-            <span className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/40 pt-3 text-[13px] text-white/90">
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <PhoneIcon className="h-3.5 w-3.5" /> {site.phoneDisplay}
-              </span>
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <MapPinIcon className="h-3.5 w-3.5" /> Vũng Tàu
-              </span>
-            </span>
-          </span>
-          <span className="w-[30%] shrink-0 sm:w-[34%]">
-            <Pattern seed={index} />
-          </span>
+          {frontInner}
         </button>
 
         {/* PHIẾU SAU – tấm liền chứa chi tiết */}
@@ -187,23 +241,7 @@ export default function VoucherCard({ promo, index }: { promo: Promotion; index:
             open ? 'z-[60] shadow-[0_24px_60px_rgba(58,42,48,0.28)]' : 'z-0 shadow-soft'
           }`}
         >
-          <div>
-            <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Mẫu · Demo · {site.brand}</p>
-            <h3 className="mt-1.5 font-heading text-[21px] leading-tight font-semibold text-ink sm:text-2xl">
-              {promo.highlight} — {nb(promo.title)}
-            </h3>
-            <p className="mt-2 text-[15px] leading-relaxed text-muted">{nb(promo.desc)}</p>
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <BookButton
-              serviceId={promo.serviceId}
-              note={`Ưu đãi: ${promo.title}`}
-              className={`${btnPrimary} min-h-11 px-5 text-[15px]`}
-            >
-              Nhận ưu đãi
-            </BookButton>
-            <span className="text-sm text-muted">{nb(promo.note)}</span>
-          </div>
+          {backInner}
         </article>
       </div>
       <p className="mt-3 text-[13px] text-muted lg:hidden">Chạm vào phiếu để xem chi tiết</p>

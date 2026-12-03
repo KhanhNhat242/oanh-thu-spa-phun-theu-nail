@@ -36,16 +36,3 @@ export const navItems = [
   { href: '#uu-dai', label: 'Ưu đãi' },
   { href: '#dat-lich', label: 'Đặt lịch' },
 ] as const
-
-/** Khung giờ đặt lịch, mỗi 30 phút, kết thúc trước giờ đóng cửa 1 tiếng */
-export function getTimeSlots(): string[] {
-  const toMin = (t: string) => {
-    const [h, m] = t.split(':').map(Number)
-    return h * 60 + m
-  }
-  const slots: string[] = []
-  for (let m = toMin(site.hours.open); m <= toMin(site.hours.close) - 60; m += 30) {
-    slots.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
-  }
-  return slots
-}

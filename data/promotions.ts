@@ -1,15 +1,6 @@
-import type { ServiceId } from './services'
+import type { Promotion } from '@/lib/cms/types'
 
 /** DEMO: chờ tiệm xác nhận – nội dung ưu đãi mẫu */
-export interface Promotion {
-  id: string
-  highlight: string
-  title: string
-  desc: string
-  serviceId: ServiceId
-  note: string
-}
-
 export const promotions: Promotion[] = [
   {
     id: 'lan-dau',

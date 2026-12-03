@@ -3,13 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import Image from 'next/image'
-import BookButton from '@/components/ui/BookButton'
-import { ArrowRightIcon, ChevronIcon } from '@/components/ui/icons'
-import { services } from '@/data/services'
+import { ChevronIcon } from '@/components/ui/icons'
+import { Select } from 'antd'
+import { useContent } from '@/components/providers/ContentProvider'
+import { AddItem, EditImage, Editable, ItemTools, ShownNote, useEditFor } from '@/components/cms/edit'
+import { Field, SwitchField } from '@/components/admin/fields'
+import { showLimit, shownIds } from '@/lib/cms/visibility'
 import { nb } from '@/lib/text'
-import { btnPrimary, container } from '@/lib/ui'
+import { container } from '@/lib/ui'
 
-const N = services.length
 /** Quãng cuộn (theo chiều cao màn hình) dành cho mỗi lần chuyển thẻ */
 const STEP_SVH = 60
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -28,7 +30,7 @@ interface Spread {
   s2: number
 }
 
-/** Tỉ lệ bề ngang màn hình mà cả cụm 5 thẻ trải ra (khách yêu cầu ~80% trên desktop) */
+/** Tỉ lệ bề ngang màn hình mà cả cụm thẻ trải ra (khách yêu cầu ~80% trên desktop) */
 const SPAN = 0.8
 
 /**
@@ -60,11 +62,21 @@ function coverflow(d: number, { s1, s2 }: Spread) {
 
 /**
  * Section 3 – Dịch vụ: carousel coverflow chạy theo cuộn trang.
- * Section cao (100svh + (N-1)·60svh), khối bên trong sticky. Tiến độ cuộn p ∈ [0,1] → thẻ round(p·(N-1));
+ * Section cao (100svh + (N-1)·60svh), khối bên trong sticky. N = số dịch vụ hiện trên trang chủ (cố định 5 – lib/cms/visibility.ts;
+ * admin thêm / sửa / xoá dịch vụ, khách chọn 03/12 – trang quản trị hiện đủ để chọn).
+ * Tiến độ cuộn p ∈ [0,1] → thẻ round(p·(N-1));
  * mỗi lần đổi thẻ, carousel trượt tới thẻ mới (rAF, nhanh rồi chậm dần) và đoạn chữ bên dưới đổi theo.
  * Kéo/vuốt, nút ‹ ›, phím ← →, bấm thẻ phụ → cuộn trang tới đúng vị trí thẻ đó (vị trí cuộn là nguồn trạng thái duy nhất).
  */
 export default function ServicesCarousel() {
+  const { items: all, title } = useContent().services
+  const ed = useEditFor(['services'])
+  const shown = shownIds('services.items', all)
+  const limit = showLimit('services.items')
+  const services = ed ? all : all.filter((sv) => shown.has(sv.id))
+  const N = services.length
+  /** N cho các hàm cuộn / kéo (giữ tham chiếu ổn định, không tạo lại listener mỗi lần đổi số thẻ) */
+  const nRef = useRef(N)
   const sectionRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLElement | null)[]>([])
@@ -77,6 +89,8 @@ export default function ServicesCarousel() {
   const frame = useRef(0)
   const spread = useRef<Spread>({ s1: 0, s2: 0 })
   const reduced = useRef(false)
+  /** Trang quản trị: không chạy theo cuộn (khung xem trước thấp hơn màn hình thật → khối sticky cao 1 màn cắt mất phần chữ dưới) */
+  const editing = useRef(Boolean(ed))
   const drag = useRef<{ x: number; pos: number; t: number; lastX: number; v: number; moved: boolean } | null>(null)
   const suppressClick = useRef(false)
   /** Đang cuộn tự động tới thẻ này → bỏ qua các thẻ trung gian để carousel không giật lùi */
@@ -90,7 +104,7 @@ export default function ServicesCarousel() {
       card.style.zIndex = st.zIndex
       card.style.opacity = st.opacity
     })
-    const next = clamp(Math.round(pos.current), 0, N - 1)
+    const next = clamp(Math.round(pos.current), 0, nRef.current - 1)
     if (next !== activeRef.current) {
       activeRef.current = next
       setActive(next)
@@ -118,7 +132,7 @@ export default function ServicesCarousel() {
 
   const goTo = useCallback(
     (i: number) => {
-      target.current = clamp(i, 0, N - 1)
+      target.current = clamp(i, 0, nRef.current - 1)
       kick()
     },
     [kick],
@@ -129,12 +143,14 @@ export default function ServicesCarousel() {
     (i: number) => {
       const section = sectionRef.current
       if (!section) return
-      const idx = clamp(i, 0, N - 1)
+      const idx = clamp(i, 0, nRef.current - 1)
       goTo(idx)
+      // Trang quản trị: chỉ chuyển thẻ, không cuộn trang
+      if (editing.current) return
       if (scrollLock.current) clearTimeout(scrollLock.current.timer)
       scrollLock.current = { idx, timer: window.setTimeout(() => (scrollLock.current = null), 1200) }
       const total = section.offsetHeight - window.innerHeight
-      const top = section.getBoundingClientRect().top + window.scrollY + (total * idx) / (N - 1)
+      const top = section.getBoundingClientRect().top + window.scrollY + (total * idx) / Math.max(1, nRef.current - 1)
       window.scrollTo({ top: Math.ceil(top) + 1, behavior: reduced.current ? 'auto' : 'smooth' })
     },
     [goTo],
@@ -149,11 +165,11 @@ export default function ServicesCarousel() {
     const onMq = () => (reduced.current = mq.matches)
 
     const onScroll = () => {
-      if (drag.current) return
+      if (drag.current || editing.current) return
       const rect = section.getBoundingClientRect()
       const total = section.offsetHeight - window.innerHeight
       const p = total > 0 ? clamp(-rect.top / total, 0, 1) : 0
-      const idx = Math.round(p * (N - 1))
+      const idx = Math.round(p * (nRef.current - 1))
       const lock = scrollLock.current
       if (lock) {
         if (idx !== lock.idx) return
@@ -185,6 +201,18 @@ export default function ServicesCarousel() {
     }
   }, [render, goTo])
 
+  useEffect(() => {
+    editing.current = Boolean(ed)
+  }, [ed])
+
+  // Admin thêm / xoá / ẩn dịch vụ → cập nhật số thẻ và vẽ lại vị trí
+  useEffect(() => {
+    nRef.current = N
+    target.current = clamp(target.current, 0, N - 1)
+    pos.current = clamp(pos.current, 0, N - 1)
+    render()
+  }, [N, render])
+
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
     drag.current = { x: e.clientX, pos: pos.current, t: e.timeStamp, lastX: e.clientX, v: 0, moved: false }
@@ -205,7 +233,8 @@ export default function ServicesCarousel() {
     d.lastX = e.clientX
     // quá hai đầu thì kéo nặng tay (co giãn), không trượt hẳn ra ngoài
     const raw = d.pos - dx / spread.current.s1
-    pos.current = raw < 0 ? raw * 0.3 : raw > N - 1 ? N - 1 + (raw - (N - 1)) * 0.3 : raw
+    const last = nRef.current - 1
+    pos.current = raw < 0 ? raw * 0.3 : raw > last ? last + (raw - last) * 0.3 : raw
     render()
   }
   const endDrag = () => {
@@ -232,7 +261,11 @@ export default function ServicesCarousel() {
     }
   }
 
-  const s = services[active]
+  // Admin vừa xoá thẻ cuối → không trỏ ra ngoài danh sách
+  const ai = Math.min(active, N - 1)
+  const s = services[ai]
+  /** Ảnh mặc định khi dịch vụ chưa có ảnh (để admin bấm "Đổi ảnh" gắn ảnh mới) */
+  const fallbackImage = { src: all.find((sv) => sv.image)?.image?.src ?? '/images/site/khong-gian-tiem.jpg', alt: '', position: '50% 50%' }
   const arrowBtn =
     'grid h-11 w-11 place-items-center rounded-full border border-rose/40 bg-white text-rose-deep transition-[background-color,color,scale,opacity] duration-200 hover:bg-rose hover:text-white active:scale-[0.97] active:duration-100 disabled:pointer-events-none disabled:opacity-40'
 
@@ -242,13 +275,16 @@ export default function ServicesCarousel() {
       id="dich-vu"
       aria-label="Dịch vụ"
       className="relative bg-blush"
-      style={{ height: `calc(100svh + ${(N - 1) * STEP_SVH}svh)` }}
+      // Trang quản trị: cao theo nội dung (không có quãng cuộn cho từng thẻ)
+      style={ed ? undefined : { height: `calc(100svh + ${(N - 1) * STEP_SVH}svh)` }}
     >
       {/* --cw/--ch: rộng/cao thẻ. Mobile/tablet khung 4:5; desktop khung ngang 4:3 cho thẻ rộng mà không cao quá màn.
           Cao co theo màn để tiêu đề + carousel + chữ luôn vừa 1 màn hình */}
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[84px] pb-5 [--cw:max(170px,min(78vw,320px,calc((100svh_-_480px)*0.8)))] sm:[--cw:max(190px,min(420px,calc((100svh_-_470px)*0.8)))] lg:pt-[100px] lg:pb-8 lg:[--ch:max(260px,min(560px,calc(100svh_-_420px)))] lg:[--cw:calc(var(--ch)*4/3)]">
+      <div className={`${ed ? 'overflow-x-clip pb-12 lg:pb-16' : 'sticky top-0 h-svh overflow-hidden pb-5 lg:pb-8'} flex flex-col pt-[84px] [--cw:max(170px,min(78vw,320px,calc((100svh_-_480px)*0.8)))] sm:[--cw:max(190px,min(420px,calc((100svh_-_470px)*0.8)))] lg:pt-[100px] lg:[--ch:max(260px,min(560px,calc(100svh_-_420px)))] lg:[--cw:calc(var(--ch)*4/3)]`}>
         <h2 className={`${container} text-center font-heading text-[28px] leading-[1.12] font-semibold text-ink sm:text-[36px] lg:text-[46px]`}>
-          {nb('5 nhóm dịch vụ làm đẹp tại tiệm')}
+          <Editable path={['services', 'title']} value={title} label="Tiêu đề section">
+            {nb(title)}
+          </Editable>
         </h2>
 
         {/* Coverflow – sát mép mới mờ dần (mask) để cụm thẻ trải ~80% bề ngang */}
@@ -256,7 +292,7 @@ export default function ServicesCarousel() {
           ref={stageRef}
           role="region"
           aria-roledescription="carousel"
-          aria-label="Ảnh 5 nhóm dịch vụ – cuộn trang, kéo ngang hoặc dùng phím mũi tên"
+          aria-label="Ảnh các dịch vụ – cuộn trang, kéo ngang hoặc dùng phím mũi tên"
           tabIndex={0}
           onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
@@ -278,8 +314,11 @@ export default function ServicesCarousel() {
                 scrollToCard(i)
               }}
               aria-label={`Xem dịch vụ ${sv.name}`}
-              aria-current={i === active ? 'true' : undefined}
-              className="absolute top-0 left-[calc(50%-var(--cw)/2)] aspect-[4/5] lg:aspect-[4/3] w-[var(--cw)] overflow-hidden rounded-[20px] bg-blush-strong text-left shadow-lift will-change-transform"
+              aria-current={i === ai ? 'true' : undefined}
+              // Trang quản trị: thẻ là đích kéo đổi thứ tự; thẻ đang ẩn khỏi trang chủ làm mờ
+              data-sort-list={ed ? 'services.items' : undefined}
+              data-sort-index={ed ? i : undefined}
+              className={`${shown.has(sv.id) ? '' : 'cms-hidden-item'} absolute top-0 left-[calc(50%-var(--cw)/2)] aspect-[4/5] lg:aspect-[4/3] w-[var(--cw)] overflow-hidden rounded-[20px] bg-blush-strong text-left shadow-lift will-change-transform`}
               style={{ transform: `translate3d(${i === 0 ? 0 : 9999}px,0,0)` }}
             >
               {sv.image ? (
@@ -313,14 +352,49 @@ export default function ServicesCarousel() {
         </div>
 
         {/* Nút chuyển thẻ – cho người không kéo được (chuột không cảm ứng, trình đọc màn hình) */}
-        <div className="mt-4 flex items-center justify-center gap-4 lg:mt-6">
-          <button type="button" onClick={() => step(-1)} disabled={active === 0} aria-label="Dịch vụ trước" className={arrowBtn}>
+        <div className="relative mt-4 flex items-center justify-center gap-4 lg:mt-6">
+          {/* Trang quản trị: đổi ảnh + hạng mục của thẻ đang ở giữa (tên nhóm cố định theo phiếu) */}
+          {ed && s && (
+            <EditImage
+              path={['services', 'items', ai, 'image']}
+              value={s.image ?? fallbackImage}
+              label={`Ảnh ${s.name}`}
+              withPosition
+              aspect="4 / 3"
+              mode="chip"
+              chipClassName="-top-14 right-4 sm:top-1/2 sm:right-[max(16px,5vw)] sm:-translate-y-1/2"
+              extra={
+                <>
+                  <Field label="Hạng mục con" hint="Gõ rồi nhấn Enter để thêm; tối đa 6.">
+                    <Select
+                      mode="tags"
+                      className="w-full"
+                      value={s.tags}
+                      open={false}
+                      aria-label={`Hạng mục con của ${s.name}`}
+                      onChange={(tags: string[]) => ed.set(['services', 'items', ai, 'tags'], tags.slice(0, 6).map((t) => t.slice(0, 30)))}
+                    />
+                  </Field>
+                  {/* Chưa có ảnh thì chưa có gì để gắn nhãn (tránh tạo ảnh rỗng không qua được kiểm tra khi lưu) */}
+                  {s.image && (
+                    <SwitchField
+                      label='Gắn nhãn "Ảnh minh hoạ" ở Bảng giá'
+                      checked={Boolean(s.image.illustrative)}
+                      onChange={(v) => ed.set(['services', 'items', ai, 'image', 'illustrative'], v || undefined)}
+                      hint="Bật khi ảnh chưa chắc chắn chụp tại tiệm."
+                    />
+                  )}
+                </>
+              }
+            />
+          )}
+          <button type="button" onClick={() => step(-1)} disabled={ai === 0} aria-label="Dịch vụ trước" className={arrowBtn}>
             <ChevronIcon className="h-5 w-5 rotate-180" />
           </button>
           <span className="min-w-14 text-center text-sm font-semibold text-muted tabular-nums">
-            {pad(active + 1)} / {pad(N)}
+            {pad(ai + 1)} / {pad(N)}
           </span>
-          <button type="button" onClick={() => step(1)} disabled={active === N - 1} aria-label="Dịch vụ tiếp theo" className={arrowBtn}>
+          <button type="button" onClick={() => step(1)} disabled={ai === N - 1} aria-label="Dịch vụ tiếp theo" className={arrowBtn}>
             <ChevronIcon className="h-5 w-5" />
           </button>
         </div>
@@ -328,9 +402,36 @@ export default function ServicesCarousel() {
         {/* Nội dung thẻ đang chọn – dưới carousel, căn giữa */}
         <div aria-live="polite" className={`${container} mt-3 lg:mt-4`}>
           <div key={s.id} className="lightbox-fade mx-auto max-w-[600px] text-center">
-            <h3 className="font-heading text-[21px] leading-snug font-semibold text-ink sm:text-2xl">{nb(s.name)}</h3>
-            <p className="mt-2 text-base leading-relaxed text-muted">{nb(s.desc)}</p>
+            <h3 className="font-heading text-[21px] leading-snug font-semibold text-ink sm:text-2xl">
+              <Editable path={['services', 'items', ai, 'name']} value={s.name} label="Tên dịch vụ">
+                {nb(s.name)}
+              </Editable>
+            </h3>
+            <p className="mt-2 text-base leading-relaxed text-muted">
+              <Editable path={['services', 'items', ai, 'desc']} value={s.desc} multiline label={`Mô tả ${s.name}`}>
+                {nb(s.desc)}
+              </Editable>
+            </p>
           </div>
+          {/* Trang quản trị: kéo / ẩn / xoá thẻ đang ở giữa, thêm dịch vụ mới */}
+          {ed && (
+            <div className="mx-auto mt-3 flex max-w-[600px] flex-wrap items-center justify-center gap-2">
+              <span className="text-[13px] text-muted">
+                Dịch vụ {ai + 1}/{N}:
+              </span>
+              <ItemTools inline path={['services', 'items']} listKey="services.items" index={ai} items={all} min={1} noun="dịch vụ" />
+              <AddItem
+                path={['services', 'items']}
+                items={all}
+                max={12}
+                label="Thêm dịch vụ"
+                idPrefix="dv"
+                template={{ order: 0, name: 'Dịch vụ mới', desc: 'Mô tả ngắn về dịch vụ.', tags: [], image: { ...fallbackImage, alt: 'Ảnh dịch vụ' }, hidden: shown.size >= limit }}
+              />
+              {!shown.has(s.id) && <span className="cms-note">Dịch vụ này đang ẩn khỏi trang chủ</span>}
+              <ShownNote path={['services', 'items']} shown={shown.size} limit={limit} total={all.length} noun="dịch vụ" className="" />
+            </div>
+          )}
         </div>
       </div>
     </section>

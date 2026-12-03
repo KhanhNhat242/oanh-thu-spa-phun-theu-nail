@@ -2,24 +2,9 @@
  * 5 nhóm dịch vụ – ĐÚNG TÊN & ĐÚNG THỨ TỰ theo Phiếu Dev 78 (REQUIREMENTS mục 5).
  * Dùng chung cho: section Dịch vụ, Bảng giá, select trong form Đặt lịch.
  */
-export type ServiceId = 'phun-theu' | 'cham-soc-da' | 'goi-dau' | 'nail-makeup' | 'toc'
+import type { Service } from '@/lib/cms/types'
 
-export interface Service {
-  id: ServiceId
-  order: number
-  name: string
-  desc: string
-  /** Hạng mục con – tách đúng từ tên nhóm trên phiếu, không thêm dịch vụ mới */
-  tags: string[]
-  image?: {
-    src: string
-    alt: string
-    position?: string
-    /** true = ảnh minh hoạ (khách gửi, chưa xác nhận chụp tại tiệm) → hiển thị nhãn "Ảnh minh hoạ" */
-    illustrative?: boolean
-  }
-}
-
+// DEMO-free: tên & thứ tự nhóm lấy đúng phiếu. Kiểu dữ liệu ở lib/cms/types.ts (dùng chung với CMS)
 export const services: Service[] = [
   {
     id: 'phun-theu',
@@ -84,5 +69,3 @@ export const services: Service[] = [
     },
   },
 ]
-
-export const serviceOptions = services.map((s) => ({ value: s.id, label: s.name }))

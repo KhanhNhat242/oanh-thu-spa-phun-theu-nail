@@ -1,13 +1,17 @@
 'use client'
 
+import { submitBookingAction } from '@/app/booking-action'
+import { fixedServices } from '@/lib/cms/services'
 import { useEffect, useMemo, useState } from 'react'
 import { Button, DatePicker, Form, Input, Modal, Select, message } from 'antd'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 import { BOOK_EVENT, type BookEventDetail } from '@/components/ui/BookButton'
 import { CheckIcon, CopyIcon, PhoneIcon, ZaloIcon } from '@/components/ui/icons'
-import { serviceOptions, services, type ServiceId } from '@/data/services'
-import { getTimeSlots, site } from '@/data/site'
+import { useContent } from '@/components/providers/ContentProvider'
+import { useEdit } from '@/components/cms/edit'
+import type { ServiceId } from '@/lib/cms/types'
+import { getTimeSlots } from '@/lib/time'
 
 interface FormValues {
   name: string
@@ -19,13 +23,19 @@ interface FormValues {
 }
 
 const PHONE_RE = /^0\d{9}$/
-const allSlots = getTimeSlots()
 
 /**
- * Form đặt lịch (F2). Bản demo KHÔNG gửi dữ liệu lên server/bên thứ ba (CLAUDE.md mục 6):
- * submit hợp lệ -> hiện xác nhận + nút gọi / nhắn Zalo / sao chép nội dung.
+ * Form đặt lịch (F2). Gửi lên server của tiệm để admin xem ở tab "Lịch hẹn" (REQUIREMENTS 7.4 – C6),
+ * không gửi cho bên thứ ba. Gửi xong → hiện xác nhận + nút gọi / nhắn Zalo / sao chép nội dung.
  */
 export default function BookingForm() {
+  const { site, services: servicesContent } = useContent()
+  // Chọn dịch vụ theo 5 nhóm của phiếu (REQUIREMENTS F2) – dịch vụ thêm ở carousel không vào form
+  const services = fixedServices(servicesContent.items)
+  const serviceOptions = services.map((s) => ({ value: s.id, label: s.name }))
+  const allSlots = useMemo(() => getTimeSlots(site.hours), [site.hours])
+  // Trong trang quản trị (bản xem trước) không gửi lịch hẹn thật – tránh lẫn lịch thử vào danh sách khách
+  const previewing = useEdit() !== null
   const [form] = Form.useForm<FormValues>()
   const [msg, msgCtx] = message.useMessage()
   const [summary, setSummary] = useState<string | null>(null)
@@ -52,9 +62,9 @@ export default function BookingForm() {
       const [h, m] = t.split(':').map(Number)
       return { value: t, label: t, disabled: h * 60 + m < nowMin }
     })
-  }, [date])
+  }, [date, allSlots])
 
-  const onFinish = (v: FormValues) => {
+  const onFinish = async (v: FormValues) => {
     const serviceName = services.find((s) => s.id === v.service)?.name ?? ''
     const text = [
       `Đặt lịch tại ${site.name}`,
@@ -66,12 +76,30 @@ export default function BookingForm() {
     ]
       .filter(Boolean)
       .join('\n')
-    // Micro-interaction: trạng thái "đang gửi" ngắn để khách thấy hệ thống đã nhận thao tác
+    if (previewing) {
+      msg.info('Bản xem trước trong trang quản trị – lịch hẹn không được gửi.')
+      return
+    }
     setSubmitting(true)
-    window.setTimeout(() => {
-      setSubmitting(false)
+    try {
+      const res = await submitBookingAction({
+        name: v.name,
+        phone: v.phone,
+        service: v.service,
+        date: v.date.format('YYYY-MM-DD'),
+        time: v.time,
+        note: v.note,
+      })
+      if (!res.ok) {
+        msg.error({ content: res.error, duration: 6 })
+        return
+      }
       setSummary(text)
-    }, 450)
+    } catch {
+      msg.error({ content: 'Chưa gửi được lịch hẹn – mạng đang chập chờn. Bạn thử lại hoặc gọi / nhắn Zalo cho tiệm nhé.', duration: 6 })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const copy = async () => {
@@ -90,14 +118,7 @@ export default function BookingForm() {
   return (
     <>
       {msgCtx}
-      <Form<FormValues>
-        form={form}
-        layout="vertical"
-        requiredMark={false}
-        onFinish={onFinish}
-        className="booking-form"
-        validateTrigger={['onBlur', 'onChange']}
-      >
+      <Form<FormValues> form={form} layout="vertical" requiredMark={false} onFinish={onFinish} className="booking-form" validateTrigger={['onBlur', 'onChange']}>
         <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
           <Form.Item name="name" label="Họ và tên" hasFeedback rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập họ tên' }]}>
             <Input placeholder="Ví dụ: Nguyễn Thu Hà" autoComplete="name" maxLength={60} />
@@ -109,10 +130,7 @@ export default function BookingForm() {
             rules={[
               { required: true, message: 'Vui lòng nhập số điện thoại' },
               {
-                validator: (_, value?: string) =>
-                  !value || PHONE_RE.test(value.replace(/\s/g, ''))
-                    ? Promise.resolve()
-                    : Promise.reject(new Error('Số điện thoại gồm 10 số, bắt đầu bằng 0')),
+                validator: (_, value?: string) => (!value || PHONE_RE.test(value.replace(/\s/g, '')) ? Promise.resolve() : Promise.reject(new Error('Số điện thoại gồm 10 số, bắt đầu bằng 0'))),
               },
             ]}
           >
@@ -126,13 +144,7 @@ export default function BookingForm() {
 
         <div className="grid grid-cols-2 gap-x-3 sm:gap-x-4">
           <Form.Item name="date" label="Ngày hẹn" rules={[{ required: true, message: 'Chọn ngày' }]}>
-            <DatePicker
-              format="DD/MM/YYYY"
-              placeholder="dd/mm/yyyy"
-              inputReadOnly
-              disabledDate={(d) => d.isBefore(dayjs(), 'day')}
-              onChange={() => form.setFieldValue('time', undefined)}
-            />
+            <DatePicker format="DD/MM/YYYY" placeholder="dd/mm/yyyy" inputReadOnly disabledDate={(d) => d.isBefore(dayjs(), 'day')} onChange={() => form.setFieldValue('time', undefined)} />
           </Form.Item>
           <Form.Item name="time" label="Khung giờ" rules={[{ required: true, message: 'Chọn giờ' }]}>
             <Select placeholder="Chọn giờ" options={timeOptions} notFoundContent="Hết khung giờ hôm nay" />
@@ -155,17 +167,10 @@ export default function BookingForm() {
           {submitting ? 'Đang gửi…' : 'Gửi lịch hẹn'}
         </Button>
         <p className="mt-3 text-center text-sm text-muted">Tiệm sẽ gọi hoặc nhắn Zalo để xác nhận lịch với bạn.</p>
+        <p className="mt-1 text-center text-[13px] text-muted">Thông tin chỉ dùng để liên hệ xác nhận lịch, tự xoá sau 90 ngày.</p>
       </Form>
 
-      <Modal
-        open={summary !== null}
-        onCancel={() => setSummary(null)}
-        afterClose={() => form.resetFields()}
-        footer={null}
-        centered
-        width={440}
-        title={null}
-      >
+      <Modal open={summary !== null} onCancel={() => setSummary(null)} afterClose={() => form.resetFields()} footer={null} centered width={440} title={null}>
         <div className="pt-2 text-center">
           <span className="success-pop mx-auto grid h-16 w-16 place-items-center rounded-full bg-blush text-rose-deep">
             <CheckIcon className="h-8 w-8" />
@@ -174,7 +179,10 @@ export default function BookingForm() {
           <p className="mt-2 text-base text-muted">Tiệm sẽ liên hệ xác nhận sớm. Để chắc chắn giữ chỗ, bạn có thể gọi hoặc nhắn Zalo ngay.</p>
           <pre className="mt-4 rounded-2xl bg-blush p-4 text-left font-sans text-[15px] leading-relaxed whitespace-pre-wrap text-ink">{summary}</pre>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <a href={site.links.tel} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-rose font-semibold whitespace-nowrap text-white! transition-colors duration-200 hover:bg-rose-deep active:scale-[0.97]">
+            <a
+              href={site.links.tel}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-rose font-semibold whitespace-nowrap text-white! transition-colors duration-200 hover:bg-rose-deep active:scale-[0.97]"
+            >
               <PhoneIcon className="h-4 w-4" /> Gọi xác nhận
             </a>
             <a

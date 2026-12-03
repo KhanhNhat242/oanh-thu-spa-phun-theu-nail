@@ -1,10 +1,11 @@
-import type { ServiceId } from './services'
+import type { BeforeAfterCase, ServiceId } from '@/lib/cms/types'
 
 /**
  * Ảnh đã được xem & chọn lọc từ public/images/library, xử lý (xoay/nén/đổi tên) vào public/images/site.
  * Đã LOẠI: toàn bộ ảnh trích từ camera an ninh (mờ, dính ngày giờ, nút Play, sticker che mặt),
  * ảnh có sticker lớn che vùng làm (vd. 907407260, 890616986, 906653737).
  */
+/** Ảnh gốc chưa có id/position – lib/cms/defaults.ts gắn id + tâm ảnh theo vị trí collage */
 export interface GalleryImage {
   src: string
   alt: string
@@ -55,23 +56,14 @@ export const aboutImage = {
  * a6d76060 + 2 ảnh download111 (chỉ 325–382px, vỡ nét).
  * Nhãn chữ in sẵn đã cắt bỏ: "Before/After" (nail-2), "Trước/Sau khi phun" (phun-may-2).
  */
-export interface BeforeAfterCase {
-  id: string
-  serviceId: ServiceId
-  /** Tình trạng trước khi làm – chỉ mô tả điều thấy được trong ảnh */
-  condition: string
-  /** Dịch vụ thực hiện – hạng mục con trong 5 nhóm */
-  solution: string
-  before: { src: string; alt: string }
-  after: { src: string; alt: string }
-}
 
 const pair = (id: string, before: string, after: string) => ({
   before: { src: `/images/site/truoc-sau/${id}-truoc.jpg`, alt: before },
   after: { src: `/images/site/truoc-sau/${id}-sau.jpg`, alt: after },
 })
 
-export const beforeAfterCases: BeforeAfterCase[] = [
+/** Ca mặc định gắn theo nhóm dịch vụ phiếu; CMS chuyển thành `categoryId` (lib/cms/defaults.ts) */
+export const beforeAfterCases: (Omit<BeforeAfterCase, 'categoryId'> & { serviceId: ServiceId })[] = [
   {
     id: 'phun-may-2', // gốc: ffe45958
     serviceId: 'phun-theu',
@@ -217,10 +209,10 @@ export const gallery: GalleryImage[] = [
  *   (cần tiệm xác nhận là ảnh thật được làm nét/mở rộng, không phải ảnh dựng). Ảnh 4 có bảng hiệu "Thu Beauty" (xem REQUIREMENTS 8d).
  * position: tâm chủ thể – trên mobile chỉ thấy một dải dọc hẹp giữa ảnh nên phải canh đúng kỹ thuật viên.
  */
+/** Ảnh slider chưa có id – lib/cms/defaults.ts tự sinh */
 export interface HeroSlide {
   src: string
   alt: string
-  /** Nhãn ngắn trên thanh tiến trình */
   title: string
   caption: string
   position: string

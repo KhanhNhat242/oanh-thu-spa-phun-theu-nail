@@ -1,4 +1,6 @@
 import { Section } from '@/components/ui/Section'
+import { Editable } from '@/components/cms/edit'
+import type { Content } from '@/lib/cms/types'
 import PriceList from './PriceList'
 
 /**
@@ -8,12 +10,13 @@ import PriceList from './PriceList'
  * bên dưới là thanh tab (giữ nguyên cơ chế) + nội dung nhóm: nhãn nhóm dạng viên thuốc, danh sách giá, ảnh khung vòm/tròn.
  * Không dùng hoạ tiết lấp chỗ của ảnh mẫu (dấu cộng, vòng cung, ngôi sao) – CLAUDE.md 4.1b.
  */
-export default function Pricing() {
+export default function Pricing({ content }: { content: Content }) {
+  const { pricing } = content
   return (
     <Section id="bang-gia" label="Bảng giá" className="border-t border-pink/70 bg-blush py-16 lg:py-[104px]">
       {/* Tiêu đề 1 dòng (khách chọn); mobile 44px để "BẢNG GIÁ" vừa 1 dòng ở màn 360px */}
       <h2 className="text-center font-heading text-[44px] leading-[1.1] font-normal tracking-[0.06em] whitespace-nowrap text-ink uppercase sm:text-[72px] lg:text-[108px]">
-        Bảng Giá
+        <Editable path={['pricing', 'title']} value={pricing.title} label="Tiêu đề" />
       </h2>
 
       <PriceList />

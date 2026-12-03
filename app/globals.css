@@ -26,6 +26,7 @@
   --color-gold: #c9a26b; /* điểm xuyết trang trí (vương miện logo) */
   --color-zalo: #0068ff; /* màu nhận diện Zalo – chữ trắng 4.75 */
   --color-messenger: #a033ff; /* màu nhận diện Messenger – chữ trắng 4.76 */
+  --color-danger: #b42318; /* lỗi nhập liệu / xoá (trang quản trị) – khớp antd colorError, 6.5:1 trên trắng */
 
   /* Soft UI: bóng nhiều lớp, mềm nhưng rõ hơn neumorphism */
   --shadow-soft: 0 1px 2px rgba(58, 42, 48, 0.04), 0 8px 24px rgba(194, 65, 108, 0.08);
@@ -335,4 +336,150 @@ label {
     animation: none;
     transform: none;
   }
+}
+
+/* ================================================================
+   CMS – sửa trực tiếp trong /admin/preview (components/cms/edit.tsx).
+   Chỉ xuất hiện khi đang sửa; không đặt top/right/left… để utility vị trí truyền kèm luôn thắng (xem CLAUDE.md 4.1d).
+   ================================================================ */
+.cms-editable {
+  display: inline;
+  min-width: 1ch;
+  white-space: pre-wrap;
+  cursor: text;
+  border-radius: 4px;
+  outline: 1.5px dashed color-mix(in srgb, var(--color-rose) 55%, transparent);
+  outline-offset: 3px;
+  transition: outline-color 150ms, background-color 150ms;
+}
+.cms-editable:hover {
+  outline-color: var(--color-rose);
+  background-color: color-mix(in srgb, var(--color-pink) 22%, transparent);
+}
+.cms-editable:focus {
+  outline: 2px solid var(--color-rose-deep);
+  background-color: color-mix(in srgb, var(--color-white) 14%, transparent);
+}
+.cms-editable[data-empty]::before {
+  content: attr(data-placeholder);
+  opacity: 0.55;
+}
+.cms-image-target {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  cursor: pointer;
+  background: transparent;
+  outline: 2px dashed transparent;
+  outline-offset: -8px;
+  transition: outline-color 150ms, background-color 150ms;
+}
+.cms-image-target:hover {
+  outline-color: var(--color-white);
+  background-color: color-mix(in srgb, var(--color-ink) 18%, transparent);
+}
+.cms-chip {
+  position: absolute;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-pink);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-rose-deep);
+  font: 600 13px/1 var(--font-body), system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+}
+.cms-tools {
+  position: absolute;
+  z-index: 8;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--color-pink);
+  border-radius: 999px;
+  background: var(--color-white);
+  box-shadow: var(--shadow-soft);
+}
+.cms-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px dashed var(--color-rose);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-white) 75%, transparent);
+  color: var(--color-rose-deep);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cms-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.cms-note {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px dashed var(--color-rose);
+  border-radius: 12px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font: 500 13px/1.5 var(--font-body), system-ui, sans-serif;
+  text-align: left;
+}
+/* Giá chưa hợp lệ (≤ 0) trong trang quản trị */
+.cms-invalid {
+  outline: 2px solid var(--color-danger) !important;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.cms-invalid * {
+  color: var(--color-danger) !important;
+}
+/* Kéo đổi thứ tự (tay nắm 3 gạch trong thanh công cụ) */
+.cms-handle {
+  cursor: grab;
+  touch-action: none;
+}
+.cms-sorting,
+.cms-sorting * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.cms-dragging {
+  position: relative;
+  z-index: 40;
+  opacity: 0.9;
+  box-shadow: var(--shadow-lift);
+  transition: none !important;
+}
+.cms-drop-target {
+  outline: 2px dashed var(--color-rose);
+  outline-offset: 4px;
+}
+/* Mục đang ẩn khỏi trang chủ (chỉ xuất hiện trong trang quản trị) – mờ đi, thanh công cụ giữ rõ */
+.cms-hidden-item > :not(.cms-tools) {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+/* Danh sách dày (dòng giá, ca trước – sau): thanh công cụ chỉ hiện + nhận chuột khi rê vào / đang sửa trong dòng đó */
+.cms-item > .cms-tools {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms;
+}
+.cms-item:hover > .cms-tools,
+.cms-item:focus-within > .cms-tools {
+  opacity: 1;
+  pointer-events: auto;
 }

@@ -1,29 +1,46 @@
 import { ClockIcon, FacebookIcon, MapPinIcon, MessengerIcon, PhoneIcon, ZaloIcon } from '@/components/ui/icons'
 import { Section, SectionHeading } from '@/components/ui/Section'
-import { site } from '@/data/site'
+import { EditOnly, Editable, type Path } from '@/components/cms/edit'
+import { EditLink, PhoneHoursChip } from '@/components/cms/SiteFields'
+import type { Content } from '@/lib/cms/types'
+import { nb } from '@/lib/text'
 import { btnPrimary } from '@/lib/ui'
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
 /** Section 9 – Liên hệ & Bản đồ (F5) · nền #FFFFFF · 96px / 60px */
-export default function Contact() {
-  const rows = [
-    { Icon: MapPinIcon, label: 'Khu vực', value: site.area, href: site.links.maps, external: true },
-    { Icon: PhoneIcon, label: 'Hotline / Zalo', value: site.phoneDisplay, href: site.links.tel, external: false },
-    { Icon: ClockIcon, label: 'Giờ mở cửa [DEMO]', value: site.hours.label, href: undefined, external: false },
+export default function Contact({ content }: { content: Content }) {
+  const { site, contact } = content
+  const rows: { Icon: typeof MapPinIcon; label: string; value: string; path: Path; href?: string; external: boolean }[] = [
+    { Icon: MapPinIcon, label: 'Khu vực', value: site.area, path: ['site', 'area'], href: site.links.maps, external: true },
+    { Icon: PhoneIcon, label: 'Hotline / Zalo', value: site.phoneDisplay, path: ['site', 'phoneDisplay'], href: site.links.tel, external: false },
+    { Icon: ClockIcon, label: 'Giờ mở cửa [DEMO]', value: site.hours.label, path: ['site', 'hours', 'label'], href: undefined, external: false },
   ]
 
   return (
     <Section id="lien-he" label="Liên hệ" className="bg-white py-[60px] lg:py-[96px]">
-      <SectionHeading centerMobile title="Ghé tiệm hoặc liên hệ ngay" desc="Gọi điện, nhắn Zalo hay ghé thẳng tiệm, Oanh Thư luôn sẵn lòng tư vấn cho bạn." />
+      <SectionHeading
+        centerMobile
+        title={<Editable path={['contact', 'title']} value={contact.title} label="Tiêu đề" />}
+        desc={
+          contact.desc ? (
+            <Editable path={['contact', 'desc']} value={contact.desc} multiline label="Mô tả">
+              {nb(contact.desc)}
+            </Editable>
+          ) : undefined
+        }
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:gap-6">
         {/* NAP */}
-        <address className="flex flex-col rounded-[20px] border border-pink/60 bg-white p-6 not-italic sm:p-8">
-          <p className="font-heading text-xl font-semibold text-ink">{site.name}</p>
+        <address className="relative flex flex-col rounded-[20px] border border-pink/60 bg-white p-6 not-italic sm:p-8">
+          <PhoneHoursChip className="-top-4 right-4" />
+          <p className="font-heading text-xl font-semibold text-ink">
+            <Editable path={['site', 'name']} value={site.name} label="Tên tiệm" />
+          </p>
 
           <ul className="mt-6 space-y-4">
-            {rows.map(({ Icon, label, value, href, external }) => {
+            {rows.map(({ Icon, label, value, path, href, external }) => {
               const content = (
                 <>
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blush text-rose-deep">
@@ -31,7 +48,9 @@ export default function Contact() {
                   </span>
                   <span className="leading-snug">
                     <span className="block text-sm text-muted">{label}</span>
-                    <span className="block font-medium text-ink">{value}</span>
+                    <span className="block font-medium text-ink">
+                      <Editable path={path} value={value} label={label} />
+                    </span>
                   </span>
                 </>
               )
@@ -50,20 +69,28 @@ export default function Contact() {
           </ul>
 
           <div className="mt-6 flex flex-wrap gap-2.5">
-            <a href={site.links.facebook} {...ext} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pink/60 px-4 text-sm font-medium text-ink transition-colors hover:border-rose hover:text-rose-deep">
-              <FacebookIcon className="h-4 w-4" /> Facebook
-            </a>
-            <a href={site.links.messenger} {...ext} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pink/60 px-4 text-sm font-medium text-ink transition-colors hover:border-rose hover:text-rose-deep">
-              <MessengerIcon className="h-4 w-4" /> Messenger
-            </a>
-            <a href={site.links.zalo} {...ext} className="inline-flex min-h-11 items-center gap-1 rounded-full border border-pink/60 px-4 text-sm font-medium text-ink transition-colors hover:border-rose hover:text-rose-deep">
-              <ZaloIcon className="h-6 w-6" /> Zalo
-            </a>
+            <EditLink field="facebook">
+              <a href={site.links.facebook} {...ext} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pink/60 px-4 text-sm font-medium text-ink transition-colors hover:border-rose hover:text-rose-deep">
+                <FacebookIcon className="h-4 w-4" /> Facebook
+              </a>
+            </EditLink>
+            <EditLink field="messenger">
+              <a href={site.links.messenger} {...ext} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pink/60 px-4 text-sm font-medium text-ink transition-colors hover:border-rose hover:text-rose-deep">
+                <MessengerIcon className="h-4 w-4" /> Messenger
+              </a>
+            </EditLink>
+            <EditLink field="zalo">
+              <a href={site.links.zalo} {...ext} className="inline-flex min-h-11 items-center gap-1 rounded-full border border-pink/60 px-4 text-sm font-medium text-ink transition-colors hover:border-rose hover:text-rose-deep">
+                <ZaloIcon className="h-6 w-6" /> Zalo
+              </a>
+            </EditLink>
           </div>
 
-          <a href={site.links.maps} {...ext} className={`${btnPrimary} mt-7 w-full text-base`}>
-            <MapPinIcon className="h-5 w-5" /> Mở chỉ đường Google Maps
-          </a>
+          <EditLink field="maps">
+            <a href={site.links.maps} {...ext} className={`${btnPrimary} mt-7 w-full text-base`}>
+              <MapPinIcon className="h-5 w-5" /> Mở chỉ đường Google Maps
+            </a>
+          </EditLink>
         </address>
 
         {/* Bản đồ */}
@@ -80,6 +107,12 @@ export default function Contact() {
             referrerPolicy="no-referrer-when-downgrade"
             className="relative h-full min-h-[320px] w-full border-0 sm:min-h-[400px]"
           />
+          {/* Trang quản trị: đổi link nhúng bản đồ */}
+          <EditOnly path={['site']}>
+            <EditLink field="mapEmbed">
+              <span className="cms-chip top-3 right-3">Sửa bản đồ</span>
+            </EditLink>
+          </EditOnly>
         </div>
       </div>
     </Section>

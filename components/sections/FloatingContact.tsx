@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { MessengerIcon, PhoneIcon, ZaloIcon } from '@/components/ui/icons'
-import { site } from '@/data/site'
+import { useContent } from '@/components/providers/ContentProvider'
+import type { SiteInfo } from '@/lib/cms/types'
 
-const items = [
+const getItems = (site: SiteInfo) => [
   { href: site.links.tel, label: `Gọi ${site.phoneDisplay}`, Icon: PhoneIcon, bg: 'bg-rose', ring: 'text-rose-deep', external: false },
   { href: site.links.zalo, label: 'Nhắn Zalo', Icon: ZaloIcon, bg: 'bg-zalo', ring: 'text-zalo', external: true },
   { href: site.links.messenger, label: 'Nhắn Messenger', Icon: MessengerIcon, bg: 'bg-messenger', ring: 'text-messenger', external: true },
@@ -12,6 +13,8 @@ const items = [
 
 /** Cụm nút liên hệ nổi (F4). Tự ẩn khi nút gửi form đang hiển thị để không che nút trên điện thoại. */
 export default function FloatingContact() {
+  const { site } = useContent()
+  const items = getItems(site)
   const [hidden, setHidden] = useState(false)
 
   // Trên mobile: ẩn khi đang ở màn hình Hero (để không che 2 nút CTA) và khi nút gửi form đang hiển thị

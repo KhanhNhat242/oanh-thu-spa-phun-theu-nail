@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# CMS: nội dung + ảnh tải lên lúc chạy (REQUIREMENTS 7.4)
+/content/
+!.env.example

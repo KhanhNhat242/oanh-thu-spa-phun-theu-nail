@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import Logo from '@/components/ui/Logo'
 import { CloseIcon, MenuIcon, PhoneIcon } from '@/components/ui/icons'
 import { requestBooking } from '@/components/ui/BookButton'
-import { navItems, site } from '@/data/site'
+import { useContent } from '@/components/providers/ContentProvider'
+import { navItems } from '@/data/site'
 import { btnPrimary, container } from '@/lib/ui'
 
 const HEADER_H = 76
@@ -17,8 +18,10 @@ const HEADER_H = 76
  * - Ra khỏi Hero: cố định (fixed) sát đỉnh, nền trắng, trượt xuống (.header-slide-in), menu vẫn ở giữa, nút đặt lịch hiện lại.
  * Mở menu mobile → luôn cố định để menu không bị cuộn mất.
  */
-export default function Header() {
-  const [inHero, setInHero] = useState(true)
+/** standalone: không có Hero phía sau (bản xem trước tab Thông tin tiệm ở trang quản trị) → luôn nền trắng */
+export default function Header({ standalone = false }: { standalone?: boolean }) {
+  const { site } = useContent()
+  const [inHero, setInHero] = useState(!standalone)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {

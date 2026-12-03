@@ -101,6 +101,13 @@ export const MenuIcon = (p: P) => (
   </svg>
 )
 
+/** Tay nắm kéo đổi thứ tự (trang quản trị): 3 gạch bằng nhau */
+export const GripIcon = (p: P) => (
+  <svg {...base(p)} strokeWidth={2.4}>
+    <path d="M5 7h14M5 12h14M5 17h14" />
+  </svg>
+)
+
 export const ChevronIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="m9 6 6 6-6 6" />
@@ -133,5 +140,51 @@ export const PauseIcon = (p: P) => (
 export const PlayIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" />
+  </svg>
+)
+
+/* ---- Icon cho trang quản trị CMS ---- */
+export const TrashIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" />
+  </svg>
+)
+
+export const EyeIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </svg>
+)
+
+export const EyeOffIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.4 7.4A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.4-1.1M9.9 9.9a2.8 2.8 0 0 0 4 4M3.5 3.5l17 17" />
+  </svg>
+)
+
+export const UploadIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+  </svg>
+)
+
+export const PlusIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+)
+
+export const RestoreIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5" />
+  </svg>
+)
+
+export const ImageIcon = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+    <circle cx="9" cy="10" r="1.6" />
+    <path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" />
   </svg>
 )

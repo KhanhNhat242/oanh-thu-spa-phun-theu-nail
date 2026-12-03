@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
 import ArrowBookButton from '@/components/ui/ArrowBookButton'
 import FoldText from '@/components/ui/FoldText'
-import { MapPinIcon } from '@/components/ui/icons'
-import { site } from '@/data/site'
+import { Editable } from '@/components/cms/edit'
+import type { Content } from '@/lib/cms/types'
 import { nb } from '@/lib/text'
 import HeroSlider from './HeroSlider'
 
@@ -40,7 +40,8 @@ const INHERIT_TYPE = {
  * Phải: thẻ thông tin ảnh đang chiếu. Đáy: thanh tiến trình theo từng ảnh.
  * Phần chữ là Server Component, truyền vào HeroSlider (client) dưới dạng children.
  */
-export default function Hero() {
+export default function Hero({ content }: { content: Content }) {
+  const { hero, site } = content
   return (
     <section
       id="hero"
@@ -52,21 +53,27 @@ export default function Hero() {
         {/* Tiêu đề: slogan thật "Đẹp hơn mỗi ngày" – tầng 2 dùng chữ script (được phép cho slogan) */}
         <h1 className="mt-4 lg:mt-5">
           <span className="block font-heading text-[48px] leading-[1.04] font-normal sm:text-[64px] lg:text-[84px]">
-            <FoldText text={'Đẹp hơn'.normalize('NFC')} {...FOLD} splitBy="char" style={INHERIT_TYPE} />
+            <Editable path={['hero', 'titleTop']} value={hero.titleTop} label="Tiêu đề dòng 1">
+              <FoldText text={hero.titleTop.normalize('NFC')} {...FOLD} splitBy="char" style={INHERIT_TYPE} />
+            </Editable>
           </span>
           <span className="block font-script text-[60px] leading-[1] font-bold text-pink sm:text-[80px] lg:text-[104px]">
             {/* Tách theo từ để không gãy nét nối của chữ script */}
-            <FoldText text={'mỗi ngày'.normalize('NFC')} {...FOLD} splitBy="word" delay={0.45} style={INHERIT_TYPE} />
+            <Editable path={['hero', 'titleScript']} value={hero.titleScript} label="Tiêu đề dòng 2">
+              <FoldText text={hero.titleScript.normalize('NFC')} {...FOLD} splitBy="word" delay={0.45} style={INHERIT_TYPE} />
+            </Editable>
           </span>
           <span className="sr-only"> cùng {site.name}</span>
         </h1>
 
         <p className="hero-in mt-4 max-w-[520px] text-base leading-relaxed text-white/90 sm:text-[17px]" style={d(160)}>
-          {nb('Phun thêu mày – mí – môi, chăm sóc da, gội đầu dưỡng sinh, nail và làm tóc tại Vũng Tàu. Chủ tiệm trực tiếp làm, tỉ mỉ với từng khách.')}
+          <Editable path={['hero', 'desc']} value={hero.desc} multiline label="Mô tả">
+            {nb(hero.desc)}
+          </Editable>
         </p>
 
         <div className="hero-in mt-6 flex flex-wrap items-center gap-x-5 gap-y-3" style={d(260)}>
-          <ArrowBookButton label="Đặt lịch làm đẹp" />
+          <ArrowBookButton label={<Editable path={['hero', 'ctaLabel']} value={hero.ctaLabel} label="Chữ trên nút" />} />
           <a href={site.links.tel} className="inline-flex min-h-11 items-center text-[15px] whitespace-nowrap text-white/85 underline-offset-4 transition-colors duration-200 hover:text-white hover:underline">
             hoặc gọi&nbsp;<strong className="font-semibold text-white">{site.phoneDisplay}</strong>
           </a>

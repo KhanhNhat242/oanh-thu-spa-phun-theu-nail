@@ -1,24 +1,15 @@
-import type { ServiceId } from './services'
+import type { PriceGroup, PriceItem, ServiceId } from '@/lib/cms/types'
 
 /**
  * DEMO: chờ tiệm xác nhận – TOÀN BỘ giá dưới đây là giá mẫu tham khảo.
  * Khi có bảng giá thật: thay số, bỏ cờ `demo`.
  */
-export interface PriceItem {
-  name: string
-  price: number
-  from?: boolean // hiển thị "từ ..."
-  unit?: string
-}
-
-export interface PriceGroup {
-  title?: string
-  items: PriceItem[]
-}
+/** Dữ liệu gốc chưa có id – lib/cms/defaults.ts tự sinh id khi khởi tạo CMS */
+type SeedGroup = Omit<PriceGroup, 'id' | 'items'> & { items: Omit<PriceItem, 'id'>[] }
 
 export const pricesAreDemo = true
 
-export const prices: Record<ServiceId, PriceGroup[]> = {
+export const prices: Record<ServiceId, SeedGroup[]> = {
   'phun-theu': [
     {
       items: [

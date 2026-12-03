@@ -1,33 +1,41 @@
+import { fixedServices } from '@/lib/cms/services'
 import Logo from '@/components/ui/Logo'
 import { FacebookIcon, MessengerIcon, PhoneIcon, ZaloIcon } from '@/components/ui/icons'
-import { navItems, site } from '@/data/site'
-import { services } from '@/data/services'
+import { navItems } from '@/data/site'
+import { EditOnly, Editable } from '@/components/cms/edit'
+import { EditLink } from '@/components/cms/SiteFields'
+import type { Content } from '@/lib/cms/types'
 import { nb } from '@/lib/text'
 import { container } from '@/lib/ui'
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
 /** Section 10 – Footer · nền #FFF0F3 · 56px / 44px */
-export default function Footer() {
+export default function Footer({ content }: { content: Content }) {
+  const { site, services, contact } = content
   return (
     <footer className="border-t border-pink/60 bg-blush pt-11 pb-28 lg:pt-14 lg:pb-14">
       <div className={`${container} grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-12`}>
         <div className="text-center sm:col-span-2 sm:text-left lg:col-span-1">
           <Logo size="lg" />
           <p className="mx-auto mt-4 max-w-[400px] text-base leading-relaxed text-muted sm:mx-0">
-            {nb(
-              'Tiệm làm đẹp nhỏ xinh tại Vũng Tàu: phun thêu mày môi, chăm sóc da, gội đầu dưỡng sinh, nail và làm tóc. Chủ tiệm trực tiếp làm, tận tâm với từng khách ghé tiệm.',
-            )}
+            <Editable path={['contact', 'footerDesc']} value={contact.footerDesc} multiline placeholder="Giới thiệu ngắn" label="Giới thiệu ở chân trang">
+              {nb(contact.footerDesc)}
+            </Editable>
           </p>
           <div className="mt-5 flex justify-center gap-2.5 sm:justify-start">
-            {[
-              { href: site.links.facebook, label: 'Facebook', Icon: FacebookIcon },
-              { href: site.links.messenger, label: 'Messenger', Icon: MessengerIcon },
-              { href: site.links.zalo, label: 'Zalo', Icon: ZaloIcon },
-            ].map(({ href, label, Icon }) => (
-              <a key={label} href={href} {...ext} aria-label={label} className="grid h-11 w-11 place-items-center rounded-full border border-pink/60 bg-white text-rose-deep transition-colors hover:bg-rose hover:text-white">
-                <Icon className="h-5 w-5" />
-              </a>
+            {(
+              [
+                { field: 'facebook', href: site.links.facebook, label: 'Facebook', Icon: FacebookIcon },
+                { field: 'messenger', href: site.links.messenger, label: 'Messenger', Icon: MessengerIcon },
+                { field: 'zalo', href: site.links.zalo, label: 'Zalo', Icon: ZaloIcon },
+              ] as const
+            ).map(({ field, href, label, Icon }) => (
+              <EditLink key={label} field={field}>
+                <a href={href} {...ext} aria-label={label} className="grid h-11 w-11 place-items-center rounded-full border border-pink/60 bg-white text-rose-deep transition-colors hover:bg-rose hover:text-white">
+                  <Icon className="h-5 w-5" />
+                </a>
+              </EditLink>
             ))}
           </div>
         </div>
@@ -48,7 +56,7 @@ export default function Footer() {
         <div className="text-center sm:text-left">
           <p className="font-heading text-lg font-semibold text-ink">Dịch vụ</p>
           <ul className="mt-3 space-y-0">
-            {services.map((s) => (
+            {fixedServices(services.items).map((s) => (
               <li key={s.id} className="flex min-h-11 items-center justify-center text-base text-muted sm:justify-start">
                 {nb(s.name)}
               </li>
@@ -63,7 +71,19 @@ export default function Footer() {
       <div className={`${container} mt-10`}>
         <div className="flex flex-col items-center justify-between gap-2 border-t border-pink/60 pt-6 text-center text-sm text-muted sm:flex-row sm:text-left">
           <p>© 2026 {site.name} · {site.area}</p>
-          <p>{nb('Giá và ưu đãi trên trang là thông tin tham khảo.')}</p>
+          {contact.footerNote ? (
+            <p>
+              <Editable path={['contact', 'footerNote']} value={contact.footerNote} label="Ghi chú cuối trang">
+                {nb(contact.footerNote)}
+              </Editable>
+            </p>
+          ) : (
+            <EditOnly path={['contact']}>
+              <p>
+                <Editable path={['contact', 'footerNote']} value="" placeholder="Ghi chú cuối trang (không bắt buộc)" />
+              </p>
+            </EditOnly>
+          )}
         </div>
       </div>
     </footer>

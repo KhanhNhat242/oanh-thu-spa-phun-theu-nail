@@ -4,7 +4,7 @@ import './globals.css'
 import { AntdRegistry } from '@ant-design/nextjs-registry'
 import { Suspense } from 'react'
 import AntdProvider from '@/components/providers/AntdProvider'
-import { site } from '@/data/site'
+import { getContent } from '@/lib/cms/content'
 
 // Font thân: dễ đọc, hỗ trợ đầy đủ dấu tiếng Việt
 const body = Be_Vietnam_Pro({
@@ -29,29 +29,32 @@ const script = Dancing_Script({
   display: 'swap',
 })
 
-const title = `${site.name} | Phun thêu mày môi, chăm sóc da, nail tại Vũng Tàu`
-const description =
-  'Tiệm làm đẹp trọn gói tại Vũng Tàu: phun thêu mày – mí – môi, chăm sóc da, nặn mụn, gội đầu dưỡng sinh, nail, makeup, triệt lông, nhuộm duỗi tóc. Chủ tiệm trực tiếp làm. Đặt lịch: 0765 876 999.'
 
 // Domain demo: đặt NEXT_PUBLIC_SITE_URL khi deploy (Vercel tự có VERCEL_PROJECT_PRODUCTION_URL)
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title,
-  description,
-  applicationName: site.name,
-  keywords: ['phun thêu mày môi Vũng Tàu', 'spa Vũng Tàu', 'nail Vũng Tàu', 'gội đầu dưỡng sinh Vũng Tàu', 'chăm sóc da Vũng Tàu'],
-  openGraph: {
-    type: 'website',
-    locale: 'vi_VN',
-    siteName: site.name,
+// Tên tiệm + SĐT lấy từ CMS (cache cùng tag nội dung → admin đổi là metadata đổi theo)
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getContent()
+  const title = `${site.name} | Phun thêu mày môi, chăm sóc da, nail tại Vũng Tàu`
+  const description = `Tiệm làm đẹp trọn gói tại Vũng Tàu: phun thêu mày – mí – môi, chăm sóc da, nặn mụn, gội đầu dưỡng sinh, nail, makeup, triệt lông, nhuộm duỗi tóc. Chủ tiệm trực tiếp làm. Đặt lịch: ${site.phoneDisplay}.`
+  return {
+    metadataBase: new URL(siteUrl),
     title,
     description,
-  },
-  formatDetection: { telephone: true },
+    applicationName: site.name,
+    keywords: ['phun thêu mày môi Vũng Tàu', 'spa Vũng Tàu', 'nail Vũng Tàu', 'gội đầu dưỡng sinh Vũng Tàu', 'chăm sóc da Vũng Tàu'],
+    openGraph: {
+      type: 'website',
+      locale: 'vi_VN',
+      siteName: site.name,
+      title,
+      description,
+    },
+    formatDetection: { telephone: true },
+  }
 }
 
 export const viewport: Viewport = {
@@ -59,21 +62,10 @@ export const viewport: Viewport = {
   colorScheme: 'light',
 }
 
-// JSON-LD chỉ chứa thông tin đã xác thực (không có giá / giờ DEMO)
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BeautySalon',
-  name: site.name,
-  telephone: '+84765876999',
-  address: { '@type': 'PostalAddress', addressLocality: 'Vũng Tàu', addressRegion: 'TP. Hồ Chí Minh', addressCountry: 'VN' },
-  sameAs: [site.links.facebook],
-}
-
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="vi" className={`${body.variable} ${heading.variable} ${script.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <Suspense fallback={null}>
           <AntdRegistry>
             <AntdProvider>{children}</AntdProvider>
