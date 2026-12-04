@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import About from '@/components/sections/About'
 import BeforeAfter from '@/components/sections/BeforeAfter'
 import Booking from '@/components/sections/Booking'
@@ -18,8 +19,18 @@ import { getContent } from '@/lib/cms/content'
  * Hero → Giới thiệu/USP → Dịch vụ → Bảng giá → Trước/Sau → Ưu đãi → Không gian → Đặt lịch → Liên hệ → Footer
  * Nền luân phiên: trắng ↔ hồng phấn, dải hồng nhấn cho Ưu đãi.
  */
-export default async function Home() {
-  // Nội dung CMS – cache theo tag, admin lưu là trang cập nhật (lib/cms/content.ts)
+export default function Home() {
+  // Nội dung CMS lấy từ backend, cache theo tag (lib/cms/content.ts). Lúc cache bị xoá / hết hạn phải gọi mạng lại → cần
+  // Suspense NGAY TRONG page để điều hướng vẫn tức thì (Suspense ở layout không tính). Bản build vẫn dựng sẵn
+  // đủ nội dung trong HTML tĩnh; khung chờ chỉ hiện khi cache trống (vd. dev vừa khởi động).
+  return (
+    <Suspense fallback={<div className="min-h-svh bg-ink" aria-busy="true" aria-label="Đang tải trang" />}>
+      <HomeContent />
+    </Suspense>
+  )
+}
+
+async function HomeContent() {
   const content = await getContent()
   const { site } = content
   // JSON-LD chỉ chứa thông tin đã xác thực (không có giá / giờ DEMO); "<" được thoát để chữ admin nhập không đóng được thẻ script

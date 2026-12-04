@@ -22,7 +22,7 @@ Khi rule mâu thuẫn với yêu cầu mới: dừng lại, hỏi, rồi cập n
 - **Không** dùng tuyên bố tuyệt đối/y khoa cho dịch vụ thẩm mỹ: "100% không đau", "vĩnh viễn", "trị dứt điểm mụn", "cam kết hiệu quả tuyệt đối", "an toàn tuyệt đối".
 - **Không** gắn nhãn "trước/sau" cho ảnh không phải trước/sau thật. Không ghép/chỉnh ảnh để tạo hiệu ứng trước/sau.
 - Mọi dữ liệu giả định (giá, giờ mở cửa, ưu đãi, địa chỉ...) phải:
-  - có giá trị mặc định trong thư mục `data/` (không hard-code trong JSX) – bản đang chạy lấy từ CMS (`content/content.json`, khởi tạo từ `data/` qua `lib/cms/defaults.ts`),
+  - có giá trị mặc định trong thư mục `data/` (không hard-code trong JSX) – bản đang chạy lấy từ backend CMS (`GET /api/content`; backend khởi tạo từ bản sao `data/`; frontend dùng `lib/cms/defaults.ts` khi backend lỗi),
   - có comment `// DEMO: chờ tiệm xác nhận`,
   - được liệt kê trong mục 10 của `REQUIREMENTS.md`.
 - Thông tin liên hệ (tên, SĐT, link FB/Zalo/Messenger/Maps) chỉ khai báo **một lần** (mặc định `data/site.ts` → nội dung CMS `site`). Server Component lấy qua `getContent()` (`lib/cms/content.ts`), Client Component lấy qua `useContent()` (`components/providers/ContentProvider.tsx`) – không import thẳng `data/*` trong section. Giá trị mặc định phải khớp 100% mục 2 của `REQUIREMENTS.md`.
@@ -116,13 +116,14 @@ Không dùng các khuôn quen thuộc không mang thông tin:
   - `components/ui/` — component tái sử dụng
   - `data/` — `site.ts`, `services.ts`, `prices.ts`, `promotions.ts`, `gallery.ts`
   - `lib/` — `text.ts` (`nb()`, `formatPrice()`), `ui.ts` (class nút/thẻ dùng chung)
-  - `lib/cms/` — kiểu nội dung, giá trị mặc định, kiểm tra dữ liệu (`schema.ts`), lưu file JSON + thùng rác (`store.ts`, chỉ chạy trên server), phiên đăng nhập (`session.ts`)
-  - `app/admin/` — trang đăng nhập + trang quản trị + bản xem trước `/admin/preview` + Server Actions (mọi action phải gọi `requireAdmin()`) · `components/admin/` — khung trang quản trị, bản xem trước, trường nhập dùng trong khung nổi
+  - `lib/cms/` — kiểu nội dung, giá trị mặc định, khoá danh sách + số mục hiển thị (`lists.ts`, `visibility.ts`), đọc nội dung trang chủ từ backend (`content.ts`)
+  - `lib/api.ts` (gọi API dùng chung, `NEXT_PUBLIC_API_URL`) · `lib/admin-api.ts` (API quản trị + token đăng nhập, chỉ chạy trên trình duyệt)
+  - `app/admin/` — trang đăng nhập + trang quản trị + bản xem trước `/admin/preview` (chỉ giao diện) · `components/admin/` — khung trang quản trị, bản xem trước, trường nhập dùng trong khung nổi
+  - **Không có backend trong repo này** (từ 04/12): kiểm tra dữ liệu, lưu trữ, phiên, giới hạn số lần gửi, thùng rác, tự dọn quá hạn, nén ảnh đều nằm ở repo backend NestJS (`oanh-thu-spa-phun-theu-nail-backend-cms`). Không thêm Server Action / Route Handler / proxy xử lý dữ liệu – cần logic mới thì làm ở backend. Ngoại lệ duy nhất: `app/admin/refresh-action.ts` (`refreshSiteAction`) – xác thực token qua backend `/api/admin/auth/me` rồi `updateTag(CONTENT_TAG)` để trang chủ đổi ngay sau khi admin lưu / xoá / khôi phục; không đọc / ghi dữ liệu.
   - `components/cms/edit.tsx` — component sửa trực tiếp dùng chung cho section
-  - `content/` — dữ liệu CMS lúc chạy (không commit)
   - `public/images/site/` — ảnh đã chọn lọc dùng trên web · `public/images/library/` — kho ảnh gốc
 - Ảnh: luôn dùng `next/image`, có `alt` tiếng Việt mô tả đúng nội dung, có `sizes`; chỉ ảnh hero dùng `preload` (Next 16 đã bỏ `priority`). Không truyền `quality` khác 75 (Next 16 chỉ cho phép `[75]`).
-- Thư viện `public/images/library/` (81 ảnh gốc tên ngẫu nhiên từ Facebook) là **kho gốc, không dùng trực tiếp**. Ảnh dùng trên web phải: xem trước → xử lý (xoay/nén ≤1400px bằng `sharp`; riêng ảnh slider Hero phủ toàn màn ≤1920px) → lưu vào `public/images/site/` tên kebab-case có nghĩa → khai báo trong `data/gallery.ts` kèm comment mã ảnh gốc.
+- Thư viện `public/images/library/` (81 ảnh gốc tên ngẫu nhiên từ Facebook) là **kho gốc, không dùng trực tiếp**. Ảnh dùng trên web phải: xem trước → xử lý (xoay/nén ≤1400px bằng `sharp` (có sẵn qua `next`); riêng ảnh slider Hero phủ toàn màn ≤1920px) → lưu vào `public/images/site/` tên kebab-case có nghĩa → khai báo trong `data/gallery.ts` kèm comment mã ảnh gốc.
 - **Cấm dùng**: ảnh trích camera an ninh (mờ, dính ngày giờ, nút Play), ảnh có sticker che vùng làm/che mặt ở vị trí nổi bật, ảnh mờ vỡ nét, ảnh lộ thông tin cá nhân khách. Nhóm dịch vụ chưa có ảnh đạt chuẩn → dùng thẻ minh hoạ SVG tông hồng, không dùng ảnh mạng/ảnh AI giả làm ảnh tiệm.
 - Trong Client Component, chỉ gọi `new Date()`/`dayjs()` trong event handler, effect hoặc callback (cacheComponents báo lỗi nếu gọi lúc prerender).
 - **CMS sửa trực tiếp** (trang quản trị hiển thị CHÍNH section của landing page trong iframe `/admin/preview`):
@@ -134,8 +135,8 @@ Không dùng các khuôn quen thuộc không mang thông tin:
 - Không dùng `<a>` thường cho link nội bộ khi `next/link` phù hợp; link ngoài (`tel:`, Zalo, FB, Maps) dùng `<a>` với `target="_blank" rel="noopener noreferrer"` (trừ `tel:`).
 
 ## 6. Đặt lịch (F2) — quy tắc xử lý
-- Form đặt lịch gửi qua Server Action `submitBookingAction` (`app/booking-action.ts`) → lưu `content/bookings.json` trên server của tiệm (`lib/cms/bookings.ts`, REQUIREMENTS 7.4 – C6). **Không** gửi dữ liệu khách cho dịch vụ bên thứ ba, không ghi log nội dung lịch hẹn.
-- Server kiểm tra lại toàn bộ dữ liệu (không tin client), giới hạn số lần gửi theo IP, lịch hẹn tự xoá 90 ngày sau ngày hẹn. Chỉ admin đã đăng nhập xem được (mọi action đọc / sửa lịch hẹn gọi `requireAdmin()`).
+- Form đặt lịch gửi `POST /api/bookings` tới backend CMS của tiệm (`lib/api.ts`, REQUIREMENTS 7.4 – C6). **Không** gửi dữ liệu khách cho dịch vụ bên thứ ba, không ghi log nội dung lịch hẹn.
+- Backend kiểm tra lại toàn bộ dữ liệu (không tin client), giới hạn số lần gửi theo IP, lịch hẹn tự xoá 90 ngày sau ngày hẹn. Chỉ admin đã đăng nhập xem được (API `/api/admin/*` kiểm tra token Bearer).
 - Validate: họ tên bắt buộc; SĐT VN 10 số bắt đầu bằng 0; dịch vụ bắt buộc (5 nhóm); ngày ≥ hôm nay; giờ trong khung giờ mở cửa (từ `data/site.ts`).
 - Khi submit hợp lệ: hiện xác nhận tóm tắt lịch hẹn + nút **"Gọi xác nhận"** (`tel:`) và **"Nhắn Zalo"**, có nút sao chép nội dung lịch hẹn. Ghi rõ "Tiệm sẽ liên hệ xác nhận".
 - Nút "Đặt lịch" ở Header/Hero/Bảng giá/Dịch vụ đều cuộn tới form; khi bấm từ một dịch vụ cụ thể thì form tự chọn sẵn dịch vụ đó.

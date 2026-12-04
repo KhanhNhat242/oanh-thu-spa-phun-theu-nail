@@ -1,4 +1,4 @@
-import { SECTION_LABELS, type Content, type SectionKey } from './types'
+import type { Content, SectionKey } from './types'
 
 /**
  * Khoá danh sách cho xoá mềm / khôi phục. Dạng:
@@ -6,20 +6,20 @@ import { SECTION_LABELS, type Content, type SectionKey } from './types'
  *  - "pricing.categories"                     – danh mục (tab) bảng giá
  *  - "pricing.groups:<categoryId>"           – nhóm con trong một danh mục bảng giá
  *  - "pricing.items:<categoryId>:<groupId>"  – dòng giá trong một nhóm con
- * Dùng chung cho trình duyệt (xoá trong bản nháp) và server (xoá trong bản đã lưu).
+ * Dùng trong trình duyệt để sửa bản nháp – phải khớp khoá danh sách của backend (src/cms/domain/lists.ts).
  */
 type Item = { id: string } & Record<string, unknown>
 
-const STATIC: Record<string, { section: SectionKey; get: (c: Content) => unknown[]; noun: string }> = {
-  'hero.slides': { section: 'hero', get: (c) => c.hero.slides, noun: 'Ảnh slider' },
-  'about.usps': { section: 'about', get: (c) => c.about.usps, noun: 'Điểm mạnh' },
-  'services.items': { section: 'services', get: (c) => c.services.items, noun: 'Dịch vụ' },
-  'beforeAfter.categories': { section: 'beforeAfter', get: (c) => c.beforeAfter.categories, noun: 'Danh mục trước – sau' },
-  'beforeAfter.cases': { section: 'beforeAfter', get: (c) => c.beforeAfter.cases, noun: 'Ca trước – sau' },
-  'promotions.items': { section: 'promotions', get: (c) => c.promotions.items, noun: 'Ưu đãi' },
-  'gallery.items': { section: 'gallery', get: (c) => c.gallery.items, noun: 'Ảnh không gian' },
-  'booking.steps': { section: 'booking', get: (c) => c.booking.steps, noun: 'Bước đặt lịch' },
-  'pricing.categories': { section: 'pricing', get: (c) => c.pricing.categories, noun: 'Danh mục giá' },
+const STATIC: Record<string, { section: SectionKey; get: (c: Content) => unknown[] }> = {
+  'hero.slides': { section: 'hero', get: (c) => c.hero.slides },
+  'about.usps': { section: 'about', get: (c) => c.about.usps },
+  'services.items': { section: 'services', get: (c) => c.services.items },
+  'beforeAfter.categories': { section: 'beforeAfter', get: (c) => c.beforeAfter.categories },
+  'beforeAfter.cases': { section: 'beforeAfter', get: (c) => c.beforeAfter.cases },
+  'promotions.items': { section: 'promotions', get: (c) => c.promotions.items },
+  'gallery.items': { section: 'gallery', get: (c) => c.gallery.items },
+  'booking.steps': { section: 'booking', get: (c) => c.booking.steps },
+  'pricing.categories': { section: 'pricing', get: (c) => c.pricing.categories },
 }
 
 /**
@@ -51,26 +51,4 @@ export function getList(content: Content, key: string): Item[] | null {
   if (kind === 'pricing.groups') return groups as unknown as Item[]
   if (kind === 'pricing.items') return (groups.find((g) => g.id === groupId)?.items as unknown as Item[]) ?? null
   return null
-}
-
-/** Nhãn dễ đọc cho mục trong Thùng rác */
-export function describeItem(content: Content, key: string, item: Item): { label: string; where: string } {
-  const section = listSection(key)
-  const pick = (...fields: string[]) => fields.map((f) => item[f]).find((v) => typeof v === 'string' && v.trim()) as string | undefined
-  if (STATIC[key]) {
-    const name = pick('title', 'name', 'caption', 'condition', 'alt') ?? item.id
-    return { label: `${STATIC[key].noun}: ${name}`, where: SECTION_LABELS[STATIC[key].section] }
-  }
-  const [kind, catId, groupId] = key.split(':')
-  const category = content.pricing.categories?.find((c) => c.id === catId)
-  const service = category?.name ?? catId
-  if (kind === 'pricing.groups') {
-    const n = Array.isArray(item.items) ? item.items.length : 0
-    return { label: `Nhóm giá: ${pick('title') ?? service} (${n} dòng)`, where: `${SECTION_LABELS.pricing} › ${service}` }
-  }
-  const group = category?.groups.find((g) => g.id === groupId)
-  return {
-    label: `Dòng giá: ${pick('name') ?? item.id}`,
-    where: `${SECTION_LABELS[section ?? 'pricing']} › ${service}${group?.title ? ` › ${group.title}` : ''}`,
-  }
 }

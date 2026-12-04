@@ -4,9 +4,9 @@ import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button, ConfigProvider, Grid, Modal, Segmented, Select, Tabs, message, notification } from 'antd'
 import { refillAfterRemove, shownIds } from '@/lib/cms/visibility'
-import { listBookingsAction, logoutAction, purgeTrashAction, restoreItemAction, saveSectionsAction, setBookingStatusAction, trashBookingAction, trashItemAction } from '@/app/admin/actions'
+import * as api from '@/lib/admin-api'
 import { getList, listSection } from '@/lib/cms/lists'
-import type { AdminSnapshot, BookingStatus, Content } from '@/lib/cms/types'
+import { BOOKINGS_LIST, type AdminSnapshot, type BookingStatus, type Content } from '@/lib/cms/types'
 import BookingsPanel from './BookingsPanel'
 import { TAB_KEYS, isEditTab, pickSections, tabInfo, type FromPreview, type TabKey, type ToPreview } from './preview-protocol'
 import TrashPanel from './TrashPanel'
@@ -84,7 +84,7 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
   const save = useCallback(async (): Promise<AdminSnapshot | null> => {
     if (!isEditTab(active) || draft === null) return snap
     setSaving(true)
-    const res = await saveSectionsAction(draft, snap.revision)
+    const res = await api.saveSections(draft, snap.revision)
     setSaving(false)
     if (!res.ok) {
       fail(res.error)
@@ -92,7 +92,8 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
     }
     setSnap(res.data)
     setDraft(pickSections(res.data.content, tabInfo(active).sections))
-    msg.success('Đã lưu – trang chủ đã cập nhật.')
+    const refreshed = await api.refreshSite()
+    msg.success(refreshed ? 'Đã lưu – trang chủ đã cập nhật.' : 'Đã lưu. Trang chủ sẽ cập nhật trong vòng 1 giờ.')
     return res.data
   }, [active, draft, snap, fail, msg])
 
@@ -114,7 +115,7 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
     const p = pending
     setPending(null)
     if (p.kind === 'tab') goTo(p.key, from)
-    else await logoutAction()
+    else await api.logout()
   }
 
   // Đóng / tải lại tab trình duyệt khi còn thay đổi chưa lưu → hộp cảnh báo của trình duyệt
@@ -147,10 +148,12 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
     async (trashId: string) => {
       setBusyTrash(trashId)
       const entry = latest.current.snap.trash.find((t) => t.id === trashId)
-      const res = await restoreItemAction(trashId)
+      const res = await api.restoreItem(trashId)
       setBusyTrash(null)
       if (!res.ok) return fail(res.error)
       setSnap(res.data)
+      // Khôi phục lịch hẹn không đổi trang chủ
+      if (entry?.list !== BOOKINGS_LIST) void api.refreshSite()
       // Đang mở đúng tab chứa mục → chèn lại vào bản nháp, giữ các thay đổi khác chưa lưu
       if (entry) {
         patchDraftList(res.data.content, entry.list, (list) => {
@@ -180,16 +183,17 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
         msg.info('Đã bỏ mục chưa lưu.')
         return
       }
-      const res = await trashItemAction(listKey, itemId)
+      const res = await api.trashItem(listKey, itemId)
       if (!res.ok) return fail(res.error)
       setSnap(res.data)
+      void api.refreshSite()
       removeIn(res.data.content)
       const entry = res.data.trash.find((t) => t.list === listKey && t.item.id === itemId)
       const key = `trash-${itemId}`
       notice.success({
         key,
         title: 'Đã chuyển vào Thùng rác',
-        description: `${entry?.label ?? 'Mục'} – khôi phục được trong 30 ngày. Trang chủ đã cập nhật.`,
+        description: `${entry?.label ?? 'Mục'} – khôi phục được trong 30 ngày.`,
         duration: 8,
         actions: entry && (
           <Button
@@ -238,10 +242,10 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
   const refreshBookings = useCallback(
     async (manual = false) => {
       if (manual) setBookingsBusy('*')
-      const res = await listBookingsAction().catch(() => null)
+      const res = await api.listBookings()
       if (manual) setBookingsBusy(null)
-      if (res?.ok) setSnap((s) => ({ ...s, bookings: res.data }))
-      else if (manual) fail(res?.error ?? 'Không tải được danh sách lịch hẹn.')
+      if (res.ok) setSnap((s) => ({ ...s, bookings: res.data }))
+      else if (manual) fail(res.error)
     },
     [fail],
   )
@@ -257,7 +261,7 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
 
   const setBookingStatus = async (id: string, status: BookingStatus) => {
     setBookingsBusy(id)
-    const res = await setBookingStatusAction(id, status)
+    const res = await api.setBookingStatus(id, status)
     setBookingsBusy(null)
     if (!res.ok) return fail(res.error)
     setSnap((s) => ({ ...s, bookings: res.data }))
@@ -265,7 +269,7 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
 
   const trashBooking = async (id: string) => {
     setBookingsBusy(id)
-    const res = await trashBookingAction(id)
+    const res = await api.trashBooking(id)
     setBookingsBusy(null)
     if (!res.ok) return fail(res.error)
     setSnap(res.data)
@@ -292,7 +296,7 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
 
   const purge = async (trashId: string | null) => {
     setBusyTrash(trashId ?? '*')
-    const res = await purgeTrashAction(trashId)
+    const res = await api.purgeTrash(trashId)
     setBusyTrash(null)
     if (!res.ok) return fail(res.error)
     setSnap(res.data)
@@ -348,7 +352,7 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
           <Link href="/" target="_blank" className="hidden min-h-11 items-center px-2 text-[15px] font-semibold text-rose-deep underline-offset-4 hover:underline sm:inline-flex">
             Xem trang chủ ↗
           </Link>
-          <Button onClick={() => (dirty ? setPending({ kind: 'logout' }) : void logoutAction())}>Đăng xuất</Button>
+          <Button onClick={() => (dirty ? setPending({ kind: 'logout' }) : void api.logout())}>Đăng xuất</Button>
         </div>
       </header>
 

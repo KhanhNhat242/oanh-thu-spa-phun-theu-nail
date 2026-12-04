@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { message } from 'antd'
-import { uploadImageAction } from '@/app/admin/actions'
+import { listImages, uploadImage } from '@/lib/admin-api'
 import { EditProvider, setIn, type EditApi, type Path } from '@/components/cms/edit'
 import { ContentProvider } from '@/components/providers/ContentProvider'
 import About from '@/components/sections/About'
@@ -62,10 +62,19 @@ function Sections({ tab, content }: { tab: EditTab; content: Content }) {
   }
 }
 
-export default function PreviewApp({ initialLibrary }: { initialLibrary: { src: string; uploaded: boolean }[] }) {
+type LibraryImage = { src: string; uploaded: boolean }
+
+export default function PreviewApp() {
   const [state, setState] = useState<State | null>(null)
-  const [library, setLibrary] = useState(initialLibrary)
+  const [library, setLibrary] = useState<LibraryImage[]>([])
   const [msg, msgCtx] = message.useMessage()
+
+  // Kho ảnh để chọn lại (ảnh có sẵn + ảnh đã tải lên) – lỗi thì vẫn sửa được, chỉ thiếu danh sách chọn
+  useEffect(() => {
+    void listImages().then((res) => {
+      if (res.ok) setLibrary((cur) => [...cur.filter((x) => x.uploaded && !res.data.some((y) => y.src === x.src)), ...res.data])
+    })
+  }, [])
   useEffect(() => {
     const onMessage = (e: MessageEvent<ToPreview>) => {
       if (e.origin !== window.location.origin || e.source !== window.parent || e.data?.type !== 'cms:state') return
@@ -126,9 +135,7 @@ export default function PreviewApp({ initialLibrary }: { initialLibrary: { src: 
         library,
         trash: (listKey, itemId) => post({ type: 'cms:trash', listKey, itemId }),
         upload: async (file) => {
-          const fd = new FormData()
-          fd.append('file', file)
-          const res = await uploadImageAction(fd)
+          const res = await uploadImage(file)
           if (!res.ok) {
             msg.error({ content: res.error, duration: 7 })
             return null

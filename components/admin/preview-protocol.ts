@@ -22,7 +22,7 @@ export const EDIT_TABS: { key: EditTab; label: string; sections: SectionKey[]; h
   { key: 'booking', label: 'Đặt lịch', sections: ['booking'], hint: 'Form đặt lịch cố định theo phiếu, chỉ sửa chữ bên trái' },
 ]
 
-export const TAB_KEYS: TabKey[] = [...EDIT_TABS.map((t) => t.key), 'bookings', 'trash']
+export const TAB_KEYS: TabKey[] = ['bookings', ...EDIT_TABS.map((t) => t.key), 'trash']
 export const isEditTab = (key: TabKey): key is EditTab => key !== 'bookings' && key !== 'trash'
 export const tabInfo = (key: EditTab) => EDIT_TABS.find((t) => t.key === key)!
 

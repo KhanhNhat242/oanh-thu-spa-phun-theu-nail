@@ -4,7 +4,7 @@ import { promotions } from '@/data/promotions'
 import { services } from '@/data/services'
 import { site } from '@/data/site'
 import { texts } from '@/data/texts'
-import { SERVICE_IDS, type Content, type GalleryImage, type PriceGroup, type PricingContent, type Service, type ServiceId } from './types'
+import type { Content, GalleryImage, PriceGroup, ServiceId } from './types'
 
 /**
  * Thứ tự + tâm ảnh của 8 khung collage "Không gian" (bố cục bìa tạp chí 29/11).
@@ -30,37 +30,6 @@ function priceGroupsFor(sid: ServiceId): PriceGroup[] {
     ...(g.title ? { title: g.title } : {}),
     items: g.items.map((it, ii) => ({ id: `${sid}-g${gi + 1}-i${ii + 1}`, ...it })),
   }))
-}
-
-/**
- * Nội dung Bảng giá lưu theo dạng cũ (`groups` theo 5 mã dịch vụ, tên + ảnh lấy từ Dịch vụ) → dạng danh mục (03/12).
- * Giữ nguyên giá admin đã sửa; tên + ảnh lấy từ dịch vụ đã lưu (nếu còn), không thì từ mặc định.
- */
-export function upgradeLegacyPricing(saved: Record<string, unknown>, savedServices: readonly Service[] | undefined): Partial<PricingContent> {
-  if (Array.isArray(saved.categories) || !saved.groups || typeof saved.groups !== 'object') return saved as Partial<PricingContent>
-  const { groups, ...rest } = saved as { groups: Partial<Record<ServiceId, PriceGroup[]>> } & Record<string, unknown>
-  const categories = SERVICE_IDS.map((sid, i) => {
-    const sv = savedServices?.find((x) => x.id === sid) ?? services[i]
-    return { id: sid, name: sv.name, ...(sv.image ? { image: { ...sv.image } } : {}), groups: groups[sid] ?? priceGroupsFor(sid) }
-  })
-  return { ...(rest as Partial<PricingContent>), categories }
-}
-
-/**
- * Trước – sau lưu theo dạng cũ (ca gắn `serviceId`, tab lấy từ 5 nhóm dịch vụ) → dạng danh mục (03/12).
- * Tên danh mục lấy từ dịch vụ đã lưu (nếu còn), không thì từ mặc định.
- */
-export function upgradeLegacyBeforeAfter(saved: Record<string, unknown>, savedServices: readonly Service[] | undefined): Record<string, unknown> {
-  if (Array.isArray(saved.categories)) return saved
-  const categories = SERVICE_IDS.map((sid, i) => ({ id: sid, name: (savedServices?.find((x) => x.id === sid) ?? services[i]).name }))
-  const cases = Array.isArray(saved.cases)
-    ? saved.cases.map((c: Record<string, unknown>) => {
-        if (c.categoryId || !c.serviceId) return c
-        const { serviceId, ...rest } = c
-        return { ...rest, categoryId: serviceId }
-      })
-    : saved.cases
-  return { ...saved, categories, cases }
 }
 
 /** Nội dung khởi tạo CMS – ghép từ data/*.ts (nguồn mặc định, đã đối chiếu REQUIREMENTS) */

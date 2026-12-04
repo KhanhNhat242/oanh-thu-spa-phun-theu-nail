@@ -4,7 +4,7 @@ import './globals.css'
 import { AntdRegistry } from '@ant-design/nextjs-registry'
 import { Suspense } from 'react'
 import AntdProvider from '@/components/providers/AntdProvider'
-import { getContent } from '@/lib/cms/content'
+import { site } from '@/data/site'
 
 // Font thân: dễ đọc, hỗ trợ đầy đủ dấu tiếng Việt
 const body = Be_Vietnam_Pro({
@@ -35,9 +35,10 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')
 
-// Tên tiệm + SĐT lấy từ CMS (cache cùng tag nội dung → admin đổi là metadata đổi theo)
-export async function generateMetadata(): Promise<Metadata> {
-  const { site } = await getContent()
+// Tên tiệm + SĐT lấy từ thông tin đã xác thực (data/site.ts – khớp REQUIREMENTS mục 2), KHÔNG gọi backend:
+// metadata phải dựng sẵn được, mà nội dung CMS nằm ở backend khác máy chủ (gọi mạng, cache chỉ 1 phút)
+// → Next báo "uncached data in generateMetadata" mỗi lần cache hết hạn. Đổi tên / SĐT ở CMS không đổi metadata.
+export function generateMetadata(): Metadata {
   const title = `${site.name} | Phun thêu mày môi, chăm sóc da, nail tại Vũng Tàu`
   const description = `Tiệm làm đẹp trọn gói tại Vũng Tàu: phun thêu mày – mí – môi, chăm sóc da, nặn mụn, gội đầu dưỡng sinh, nail, makeup, triệt lông, nhuộm duỗi tóc. Chủ tiệm trực tiếp làm. Đặt lịch: ${site.phoneDisplay}.`
   return {

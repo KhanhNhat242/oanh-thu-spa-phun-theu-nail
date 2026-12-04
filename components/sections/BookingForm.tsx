@@ -1,6 +1,6 @@
 'use client'
 
-import { submitBookingAction } from '@/app/booking-action'
+import { apiFetch } from '@/lib/api'
 import { fixedServices } from '@/lib/cms/services'
 import { useEffect, useMemo, useState } from 'react'
 import { Button, DatePicker, Form, Input, Modal, Select, message } from 'antd'
@@ -81,25 +81,25 @@ export default function BookingForm() {
       return
     }
     setSubmitting(true)
-    try {
-      const res = await submitBookingAction({
+    // Backend kiểm tra lại toàn bộ dữ liệu, giới hạn 5 lần / 10 phút mỗi IP, gửi trùng không tạo bản ghi mới
+    const res = await apiFetch<{ ok: true }>('/api/bookings', {
+      method: 'POST',
+      body: {
         name: v.name,
         phone: v.phone,
         service: v.service,
         date: v.date.format('YYYY-MM-DD'),
         time: v.time,
-        note: v.note,
-      })
-      if (!res.ok) {
-        msg.error({ content: res.error, duration: 6 })
-        return
-      }
-      setSummary(text)
-    } catch {
-      msg.error({ content: 'Chưa gửi được lịch hẹn – mạng đang chập chờn. Bạn thử lại hoặc gọi / nhắn Zalo cho tiệm nhé.', duration: 6 })
-    } finally {
-      setSubmitting(false)
+        ...(v.note?.trim() ? { note: v.note } : {}),
+      },
+    })
+    setSubmitting(false)
+    if (!res.ok) {
+      const error = res.status === 0 ? 'Chưa gửi được lịch hẹn – mạng đang chập chờn. Bạn thử lại hoặc gọi / nhắn Zalo cho tiệm nhé.' : res.error
+      msg.error({ content: error, duration: 6 })
+      return
     }
+    setSummary(text)
   }
 
   const copy = async () => {

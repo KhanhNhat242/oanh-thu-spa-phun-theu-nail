@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-/** Trang đăng nhập admin (REQUIREMENTS 7.4 – C1). Đã đăng nhập → proxy.ts chuyển thẳng tới /admin */
+/** Trang đăng nhập admin (REQUIREMENTS 7.4 – C1). Đã đăng nhập → LoginForm chuyển thẳng tới /admin */
 export default function LoginPage() {
   return (
     <main className="grid min-h-svh place-items-center bg-blush px-4 py-12">

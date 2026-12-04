@@ -1,5 +1,5 @@
 /**
- * Chữ của từng section – giá trị MẶC ĐỊNH (seed) cho CMS. Bản đang chạy lấy từ content/content.json (admin sửa được).
+ * Chữ của từng section – giá trị MẶC ĐỊNH (seed) cho CMS. Bản đang chạy lấy từ backend CMS – GET /api/content (admin sửa được).
  * Giữ đúng các rule nội dung trong CLAUDE.md mục 2–3 (không bịa số liệu, không tuyên bố tuyệt đối, xưng "bạn").
  */
 export const texts = {
