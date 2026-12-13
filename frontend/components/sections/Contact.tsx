@@ -1,7 +1,8 @@
 import { ClockIcon, FacebookIcon, MapPinIcon, MessengerIcon, PhoneIcon, ZaloIcon } from '@/components/ui/icons'
 import { Section, SectionHeading } from '@/components/ui/Section'
-import { EditOnly, Editable, type Path } from '@/components/cms/edit'
-import { EditLink, PhoneHoursChip } from '@/components/cms/SiteFields'
+import type { ReactNode } from 'react'
+import { EditOnly, Editable } from '@/components/cms/edit'
+import { EditLink, HoursText, PhoneHoursChip, PhoneText } from '@/components/cms/SiteFields'
 import type { Content } from '@/lib/cms/types'
 import { nb } from '@/lib/text'
 import { btnPrimary } from '@/lib/ui'
@@ -11,10 +12,11 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 /** Section 9 – Liên hệ & Bản đồ (F5) · nền #FFFFFF · 96px / 60px */
 export default function Contact({ content }: { content: Content }) {
   const { site, contact } = content
-  const rows: { Icon: typeof MapPinIcon; label: string; value: string; path: Path; href?: string; external: boolean }[] = [
-    { Icon: MapPinIcon, label: 'Khu vực', value: site.area, path: ['site', 'area'], href: site.links.maps, external: true },
-    { Icon: PhoneIcon, label: 'Hotline / Zalo', value: site.phoneDisplay, path: ['site', 'phoneDisplay'], href: site.links.tel, external: false },
-    { Icon: ClockIcon, label: 'Giờ mở cửa [DEMO]', value: site.hours.label, path: ['site', 'hours', 'label'], href: undefined, external: false },
+  // SĐT và giờ mở cửa dùng ô sửa riêng: đồng bộ số gọi / giờ đặt lịch cùng chữ hiển thị (SiteFields)
+  const rows: { Icon: typeof MapPinIcon; label: string; value: ReactNode; href?: string; external: boolean }[] = [
+    { Icon: MapPinIcon, label: 'Khu vực', value: <Editable path={['site', 'area']} value={site.area} label="Khu vực" />, href: site.links.maps, external: true },
+    { Icon: PhoneIcon, label: 'Hotline / Zalo', value: <PhoneText value={site.phoneDisplay} />, href: site.links.tel, external: false },
+    { Icon: ClockIcon, label: 'Giờ mở cửa', value: <HoursText value={site.hours.label} />, href: undefined, external: false },
   ]
 
   return (
@@ -40,7 +42,7 @@ export default function Contact({ content }: { content: Content }) {
           </p>
 
           <ul className="mt-6 space-y-4">
-            {rows.map(({ Icon, label, value, path, href, external }) => {
+            {rows.map(({ Icon, label, value, href, external }) => {
               const content = (
                 <>
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blush text-rose-deep">
@@ -48,9 +50,7 @@ export default function Contact({ content }: { content: Content }) {
                   </span>
                   <span className="leading-snug">
                     <span className="block text-sm text-muted">{label}</span>
-                    <span className="block font-medium text-ink">
-                      <Editable path={path} value={value} label={label} />
-                    </span>
+                    <span className="block font-medium text-ink">{value}</span>
                   </span>
                 </>
               )

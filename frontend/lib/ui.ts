@@ -17,3 +17,6 @@ export const btnSoft = `inline-flex min-h-11 items-center justify-center gap-2 w
  * Đoạn văn vẫn giữ độ rộng đọc 560–640px bằng max-w riêng của chúng.
  */
 export const container = 'mx-auto w-full max-w-[1920px] px-[clamp(16px,5vw,96px)]'
+
+/** id khung form trong section Đặt lịch – nút "Đặt lịch" trên mobile cuộn thẳng tới đây (requestBooking) */
+export const BOOKING_FORM_ID = 'dat-lich-form'

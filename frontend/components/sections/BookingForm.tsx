@@ -1,8 +1,9 @@
 'use client'
 
+import Link from 'next/link'
 import { apiFetch } from '@/lib/api'
 import { fixedServices } from '@/lib/cms/services'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Button, DatePicker, Form, Input, Modal, Select, message } from 'antd'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
@@ -23,12 +24,71 @@ interface FormValues {
 }
 
 const PHONE_RE = /^0\d{9}$/
+/** Họ tên: chỉ chữ cái (có dấu), khoảng trắng, dấu chấm / gạch nối / nháy đơn; ít nhất 2 chữ cái. Khớp backend (booking-rules.ts) */
+const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u
+const nameError = (raw?: string): string | null => {
+  const v = (raw ?? '').normalize('NFC').replace(/\s+/g, ' ').trim()
+  if (!v) return null // để rule "bắt buộc" báo
+  if (!NAME_RE.test(v)) return 'Họ tên chỉ gồm chữ cái và khoảng trắng'
+  if ((v.match(/\p{L}/gu) ?? []).length < 2) return 'Họ tên cần ít nhất 2 chữ cái'
+  return null
+}
+
+/**
+ * Điện thoại: mở lịch / danh sách giờ khi ô đang ở nửa dưới màn hình thì popup bật ngược lên trên và tràn khỏi màn
+ * (mất dòng tháng/năm). Cuộn ô lên sát dưới header trước để popup luôn bung xuống, nằm trọn trong màn hình.
+ */
+function keepPopupOnScreen(open: boolean) {
+  if (!open || !window.matchMedia('(max-width: 639px)').matches) return
+  const field = document.activeElement?.closest('.ant-form-item')
+  if (!(field instanceof HTMLElement)) return
+  const top = field.getBoundingClientRect().top
+  // Chừa header cố định (~70px); ô đã ở nửa trên màn thì thôi
+  if (top > 90 && top < window.innerHeight * 0.4) return
+  window.scrollBy({ top: top - 90, behavior: 'instant' })
+}
+
+const noopSubscribe = () => () => {}
 
 /**
  * Form đặt lịch (F2). Gửi lên server của tiệm để admin xem ở tab "Lịch hẹn" (REQUIREMENTS 7.4 – C6),
  * không gửi cho bên thứ ba. Gửi xong → hiện xác nhận + nút gọi / nhắn Zalo / sao chép nội dung.
+ *
+ * Lúc dựng HTML sẵn (server) chỉ vẽ khung tĩnh cùng kích thước, form antd thật gắn vào khi đã chạy trên trình duyệt.
+ * Lý do: hook style của antd gọi Date.now() mỗi lần render; với cacheComponents, Next coi đó là giá trị "không ổn định"
+ * và HUỶ phần dựng sẵn từ chỗ đó trở đi → cả trang chủ (H1, ảnh, chữ) chỉ hiện sau khi chạy JS, Google không đọc được
+ * (lỗi SEO trong báo cáo tester 07/12). Form không cần cho SEO nên tách khỏi phần dựng sẵn.
  */
 export default function BookingForm() {
+  // false khi dựng trên server và lúc hydrate (khớp HTML), true ngay sau đó trên trình duyệt
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false)
+  return mounted ? <BookingFormClient /> : <BookingFormShell />
+}
+
+/** Khung tĩnh giữ đúng chỗ của form (tránh nhảy bố cục), không tương tác – chỉ hiện trong tích tắc trước khi JS chạy */
+function BookingFormShell() {
+  const box = 'mt-1.5 h-12 rounded-xl border border-field bg-white'
+  const label = 'block text-[15px] text-ink'
+  return (
+    <div aria-hidden="true" className="pointer-events-none select-none">
+      <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+        <div className="mb-6"><span className={label}>Họ và tên</span><div className={box} /></div>
+        <div className="mb-6"><span className={label}>Số điện thoại (10 số)</span><div className={box} /></div>
+      </div>
+      <div className="mb-6"><span className={label}>Dịch vụ</span><div className={box} /></div>
+      <div className="grid grid-cols-2 gap-x-3 sm:gap-x-4">
+        <div className="mb-6"><span className={label}>Ngày hẹn</span><div className={box} /></div>
+        <div className="mb-6"><span className={label}>Khung giờ</span><div className={box} /></div>
+      </div>
+      <div className="mb-6"><span className={label}>Ghi chú (không bắt buộc)</span><div className="mt-1.5 h-[66px] rounded-xl border border-field bg-white" /></div>
+      <div className="grid h-[52px] place-items-center rounded-full bg-rose text-base font-semibold text-white">Gửi lịch hẹn</div>
+      <p className="mt-3 text-center text-sm text-muted">Tiệm sẽ gọi hoặc nhắn Zalo để xác nhận lịch với bạn.</p>
+      <p className="mt-1 py-1 text-center text-[13px] text-muted">Thông tin chỉ dùng để liên hệ xác nhận lịch, tự xoá sau 90 ngày.</p>
+    </div>
+  )
+}
+
+function BookingFormClient() {
   const { site, services: servicesContent } = useContent()
   // Chọn dịch vụ theo 5 nhóm của phiếu (REQUIREMENTS F2) – dịch vụ thêm ở carousel không vào form
   const services = fixedServices(servicesContent.items)
@@ -120,7 +180,15 @@ export default function BookingForm() {
       {msgCtx}
       <Form<FormValues> form={form} layout="vertical" requiredMark={false} onFinish={onFinish} className="booking-form" validateTrigger={['onBlur', 'onChange']}>
         <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-          <Form.Item name="name" label="Họ và tên" hasFeedback rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập họ tên' }]}>
+          <Form.Item
+            name="name"
+            label="Họ và tên"
+            hasFeedback
+            rules={[
+              { required: true, whitespace: true, message: 'Vui lòng nhập họ tên' },
+              { validator: (_, value?: string) => (nameError(value) ? Promise.reject(new Error(nameError(value)!)) : Promise.resolve()) },
+            ]}
+          >
             <Input placeholder="Ví dụ: Nguyễn Thu Hà" autoComplete="name" maxLength={60} />
           </Form.Item>
           <Form.Item
@@ -144,10 +212,30 @@ export default function BookingForm() {
 
         <div className="grid grid-cols-2 gap-x-3 sm:gap-x-4">
           <Form.Item name="date" label="Ngày hẹn" rules={[{ required: true, message: 'Chọn ngày' }]}>
-            <DatePicker format="DD/MM/YYYY" placeholder="dd/mm/yyyy" inputReadOnly disabledDate={(d) => d.isBefore(dayjs(), 'day')} onChange={() => form.setFieldValue('time', undefined)} />
+            <DatePicker
+              format="DD/MM/YYYY"
+              // "dd/mm/yyyy" bị cắt trong ô hẹp trên điện thoại → chữ gợi ý ngắn, rõ nghĩa
+              placeholder="Chọn ngày"
+              inputReadOnly
+              placement="bottomLeft"
+              classNames={{ popup: { root: 'booking-popup' } }}
+              onOpenChange={keepPopupOnScreen}
+              disabledDate={(d) => d.isBefore(dayjs(), 'day')}
+              onChange={() => form.setFieldValue('time', undefined)}
+            />
           </Form.Item>
           <Form.Item name="time" label="Khung giờ" rules={[{ required: true, message: 'Chọn giờ' }]}>
-            <Select placeholder="Chọn giờ" options={timeOptions} notFoundContent="Hết khung giờ hôm nay" />
+            {/* virtual={false}: danh sách ngắn (≤ 30 giờ) → cuộn gốc của trình duyệt, vuốt mượt trên điện thoại */}
+            <Select
+              placeholder="Chọn giờ"
+              options={timeOptions}
+              notFoundContent="Hết khung giờ hôm nay"
+              virtual={false}
+              listHeight={240}
+              placement="bottomLeft"
+              classNames={{ popup: { root: 'booking-popup' } }}
+              onOpenChange={keepPopupOnScreen}
+            />
           </Form.Item>
         </div>
 
@@ -167,7 +255,12 @@ export default function BookingForm() {
           {submitting ? 'Đang gửi…' : 'Gửi lịch hẹn'}
         </Button>
         <p className="mt-3 text-center text-sm text-muted">Tiệm sẽ gọi hoặc nhắn Zalo để xác nhận lịch với bạn.</p>
-        <p className="mt-1 text-center text-[13px] text-muted">Thông tin chỉ dùng để liên hệ xác nhận lịch, tự xoá sau 90 ngày.</p>
+        <p className="mt-1 text-center text-[13px] text-muted">
+          Thông tin chỉ dùng để liên hệ xác nhận lịch, tự xoá sau 90 ngày.{' '}
+          <Link href="/chinh-sach-bao-mat" target="_blank" className="inline-block py-1 font-semibold text-rose-deep underline underline-offset-2">
+            Chính sách bảo mật
+          </Link>
+        </p>
       </Form>
 
       <Modal open={summary !== null} onCancel={() => setSummary(null)} afterClose={() => form.resetFields()} footer={null} centered width={440} title={null}>

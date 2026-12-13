@@ -4,6 +4,7 @@ import { AddItem, EditOnly, Editable, ItemTools, PreviewOnly, ShownNote, ShownOn
 import type { Content } from '@/lib/cms/types'
 import { showLimit, shownIds } from '@/lib/cms/visibility'
 import { nb } from '@/lib/text'
+import { BOOKING_FORM_ID } from '@/lib/ui'
 import BookingForm from './BookingForm'
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
@@ -88,21 +89,20 @@ export default function Booking({ content }: { content: Content }) {
               <PhoneIcon className="h-[18px] w-[18px] text-rose-deep" /> Gọi {site.phoneDisplay}
             </a>
             <a href={site.links.zalo} {...ext} className="inline-flex min-h-11 items-center gap-2 font-semibold text-ink transition-colors hover:text-rose-deep">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-zalo text-white">
-                <ZaloIcon className="h-5 w-5" />
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-zalo text-white">
+                <ZaloIcon className="h-6 w-6" />
               </span>
               Nhắn Zalo
             </a>
           </div>
           <p className="mt-2 flex items-center gap-2 text-[15px] text-muted">
             <ClockIcon className="h-4 w-4 shrink-0 text-rose-deep" />
-            <span>
-              Mở cửa {site.hours.label} <span className="text-[13px]">(giờ mẫu, chờ tiệm xác nhận)</span>
-            </span>
+            <span>Mở cửa {site.hours.label}</span>
           </p>
         </div>
 
-        <div className="rounded-[20px] border border-pink/60 bg-white p-5 shadow-soft sm:p-8">
+        {/* id: nút "Đặt lịch" trên mobile cuộn thẳng tới đây (requestBooking); scroll-margin chừa chỗ cho header cố định */}
+        <div id={BOOKING_FORM_ID} className="scroll-mt-[84px] rounded-[20px] border border-pink/60 bg-white p-5 shadow-soft sm:p-8">
           <h3 className="font-heading text-2xl font-semibold text-ink">Thông tin đặt lịch</h3>
           <p className="mt-1 mb-6 text-sm text-muted">Các mục đều bắt buộc, trừ ghi chú.</p>
           <PreviewOnly note="Form đặt lịch giữ cố định theo phiếu yêu cầu – chỉ để xem">

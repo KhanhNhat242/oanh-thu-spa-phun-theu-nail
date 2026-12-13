@@ -32,7 +32,8 @@ export default function Logo({
         </span>
       </span>
       <span
-        className={`mt-0.5 whitespace-nowrap font-medium uppercase tracking-[0.22em] transition-colors duration-300 ${light ? 'text-white/85' : 'text-muted'} ${big ? 'text-[11px]' : 'text-[8.5px]'}`}
+        // ≥ 11px để đọc được trên điện thoại (8.5px trước đây bị công cụ kiểm tra báo chữ quá nhỏ)
+        className={`mt-0.5 whitespace-nowrap font-medium uppercase transition-colors duration-300 ${light ? 'text-white/85' : 'text-muted'} ${big ? 'text-[12px] tracking-[0.2em]' : 'text-[11px] tracking-[0.12em]'}`}
       >
         <Editable path={['site', 'tagline']} value={site.tagline} label="Dòng phụ logo" />
       </span>

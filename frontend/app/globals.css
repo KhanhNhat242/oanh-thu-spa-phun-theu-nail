@@ -316,6 +316,18 @@ label {
   width: 100%;
 }
 
+/* Lịch chọn ngày + danh sách giờ của form đặt lịch: không rộng quá màn hình điện thoại; cuộn danh sách không kéo theo trang */
+.booking-popup {
+  max-width: calc(100vw - 16px);
+}
+.booking-popup .rc-virtual-list-holder,
+.booking-popup .ant-select-dropdown-content,
+.booking-popup [role='listbox'] {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

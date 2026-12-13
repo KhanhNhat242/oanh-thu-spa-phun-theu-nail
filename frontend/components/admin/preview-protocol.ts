@@ -23,6 +23,23 @@ export const EDIT_TABS: { key: EditTab; label: string; sections: SectionKey[]; h
 ]
 
 export const TAB_KEYS: TabKey[] = ['bookings', ...EDIT_TABS.map((t) => t.key), 'trash']
+
+/** Tên mục trên URL (/admin?muc=lich-hen) – tải lại trang vẫn ở đúng mục đang xem */
+const TAB_SLUGS: Record<TabKey, string> = {
+  bookings: 'lich-hen',
+  site: 'thong-tin-tiem',
+  hero: 'hero',
+  about: 'gioi-thieu',
+  services: 'dich-vu',
+  pricing: 'bang-gia',
+  beforeAfter: 'truoc-sau',
+  promotions: 'uu-dai',
+  gallery: 'khong-gian',
+  booking: 'dat-lich',
+  trash: 'thung-rac',
+}
+export const tabSlug = (key: TabKey) => TAB_SLUGS[key]
+export const tabFromSlug = (slug: string | null): TabKey | null => TAB_KEYS.find((k) => TAB_SLUGS[k] === slug) ?? null
 export const isEditTab = (key: TabKey): key is EditTab => key !== 'bookings' && key !== 'trash'
 export const tabInfo = (key: EditTab) => EDIT_TABS.find((t) => t.key === key)!
 

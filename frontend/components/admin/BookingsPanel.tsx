@@ -20,29 +20,43 @@ const STATUS_DOT: Record<BookingStatus, string> = {
 const formatPhone = (p: string) => `${p.slice(0, 4)} ${p.slice(4, 7)} ${p.slice(7)}`
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase()
 
-/** Ô CSV: bọc ngoặc kép; ô bắt đầu bằng = + - @ thêm dấu ' để Excel không chạy như công thức (khách tự gõ ghi chú) */
-function csvCell(v: string): string {
-  const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v
-  return `"${safe.replace(/"/g, '""')}"`
+/**
+ * Ô bảng xuất: bỏ tab / xuống dòng (là ký tự phân cột, phân dòng); ô bắt đầu bằng = + - @ thêm dấu ' để Excel
+ * không chạy như công thức (khách tự gõ ghi chú).
+ */
+function cell(v: string): string {
+  const flat = v.replace(/[\t\r\n]+/g, ' ').trim()
+  return /^[=+\-@]/.test(flat) ? `'${flat}` : flat
 }
 
+/**
+ * Xuất file .csv mở đúng bằng Excel ở MỌI cài đặt vùng (máy Việt Nam dùng dấu ";" phân cột, máy tiếng Anh dùng ","):
+ * UTF-16LE có BOM + phân cột bằng TAB – Excel luôn đọc dạng "Unicode Text": đủ dấu tiếng Việt, mỗi trường một cột.
+ * (UTF-8 + dấu phẩy chỉ tách cột khi máy đặt dấu phân cách là ",", nên trên máy VN cả dòng dồn vào cột A.)
+ */
 function exportCsv(rows: Booking[], today: string) {
   const head = ['Ngày hẹn', 'Giờ', 'Họ tên', 'Số điện thoại', 'Dịch vụ', 'Ghi chú', 'Trạng thái', 'Gửi lúc']
   const lines = rows.map((b) =>
     [
-      csvCell(formatDateKey(b.date)),
-      csvCell(b.time),
-      csvCell(b.name),
+      formatDateKey(b.date),
+      b.time,
+      cell(b.name),
       // ="0765..." giữ số 0 đầu khi mở bằng Excel (SĐT đã kiểm tra chỉ gồm chữ số)
       `="${b.phone}"`,
-      csvCell(b.serviceName),
-      csvCell(b.note),
-      csvCell(BOOKING_STATUS_LABELS[b.status]),
-      csvCell(formatDateTime(b.createdAt)),
-    ].join(','),
+      cell(b.serviceName),
+      cell(b.note),
+      BOOKING_STATUS_LABELS[b.status],
+      formatDateTime(b.createdAt),
+    ].join('\t'),
   )
-  // BOM để Excel đọc đúng tiếng Việt có dấu
-  const blob = new Blob(['﻿' + [head.map(csvCell).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' })
+  const text = '\uFEFF' + [head.join('\t'), ...lines].join('\r\n')
+  const buf = new Uint8Array(text.length * 2)
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i)
+    buf[i * 2] = c & 0xff
+    buf[i * 2 + 1] = c >> 8
+  }
+  const blob = new Blob([buf], { type: 'text/csv;charset=utf-16le' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -92,17 +106,20 @@ export default function BookingsPanel({
     const digits = query.replace(/\D/g, '')
     const from = range?.[0]?.format('YYYY-MM-DD')
     const to = range?.[1]?.format('YYYY-MM-DD')
-    return bookings.filter(
-      (b) =>
-        (status === 'all' || b.status === status) && (!from || b.date >= from) && (!to || b.date <= to) && (!q || normalize(b.name).includes(q) || (digits.length > 0 && b.phone.includes(digits))),
-    )
+    // Mặc định lịch gửi mới nhất lên đầu (cột "Gửi lúc" đã gộp vào cột Lịch hẹn)
+    return bookings
+      .filter(
+        (b) =>
+          (status === 'all' || b.status === status) && (!from || b.date >= from) && (!to || b.date <= to) && (!q || normalize(b.name).includes(q) || (digits.length > 0 && b.phone.includes(digits))),
+      )
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   }, [bookings, query, status, range])
 
   const columns: TableColumnsType<Booking> = [
     {
       title: 'Lịch hẹn',
       key: 'when',
-      width: 150,
+      width: 170,
       sorter: (a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`),
       render: (_, b) => (
         <span className="block">
@@ -112,13 +129,15 @@ export default function BookingsPanel({
           <span className="block text-[13px] text-muted first-letter:uppercase">{dayjs(b.date).format('dddd')}</span>
           {today && b.date === today && <span className="mt-1 inline-block rounded-full bg-rose px-2 text-[13px] leading-6 font-semibold text-white">Hôm nay</span>}
           {today && b.date < today && b.status === 'new' && <span className="mt-1 block text-[13px] font-semibold text-danger">Đã qua ngày hẹn</span>}
+          {/* "Gửi lúc" gộp vào đây (bớt 1 cột) để bảng vừa màn hình laptop, không phải cuộn ngang */}
+          <span className="mt-1 block text-[13px] text-muted tabular-nums">Gửi {formatDateTime(b.createdAt)}</span>
         </span>
       ),
     },
     {
       title: 'Khách',
       key: 'customer',
-      width: 220,
+      width: 200,
       render: (_, b) => (
         <span className="block">
           <span className="block font-semibold break-words text-ink">{b.name}</span>
@@ -144,27 +163,18 @@ export default function BookingsPanel({
         </span>
       ),
     },
-    { title: 'Dịch vụ', dataIndex: 'serviceName', key: 'service', width: 190, render: (v: string) => <span className="text-ink">{v}</span> },
+    { title: 'Dịch vụ', dataIndex: 'serviceName', key: 'service', width: 160, render: (v: string) => <span className="text-ink">{v}</span> },
     {
+      // Không đặt bề rộng: cột ghi chú nhận phần còn lại của khung
       title: 'Ghi chú',
       dataIndex: 'note',
       key: 'note',
-      width: 220,
       render: (v: string) => (v ? <span className="block text-[15px] break-words whitespace-pre-wrap text-ink">{v}</span> : <span className="text-muted">—</span>),
-    },
-    {
-      title: 'Gửi lúc',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      width: 140,
-      defaultSortOrder: 'descend',
-      sorter: (a, b) => a.createdAt.localeCompare(b.createdAt),
-      render: (v: string) => <span className="text-[15px] text-muted tabular-nums">{formatDateTime(v)}</span>,
     },
     {
       title: 'Trạng thái',
       key: 'status',
-      width: 170,
+      width: 160,
       render: (_, b) => (
         <Select<BookingStatus>
           value={b.status}
@@ -187,7 +197,7 @@ export default function BookingsPanel({
     {
       title: <span className="sr-only">Xoá</span>,
       key: 'actions',
-      width: 64,
+      width: 60,
       render: (_, b) => (
         <Popconfirm
           title="Xoá lịch hẹn này?"
@@ -223,8 +233,9 @@ export default function BookingsPanel({
         </div>
       </div>
 
-      <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center">
-        <Input.Search allowClear placeholder="Tìm theo tên hoặc số điện thoại" aria-label="Tìm lịch hẹn" value={query} onChange={(e) => setQuery(e.target.value)} className="xl:max-w-[320px]" />
+      <div className="mb-4 flex flex-col gap-3">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <Input.Search allowClear placeholder="Tìm theo tên hoặc số điện thoại" aria-label="Tìm lịch hẹn" value={query} onChange={(e) => setQuery(e.target.value)} className="md:max-w-[320px]" />
         <DatePicker.RangePicker
           format="DD/MM/YYYY"
           placeholder={['Từ ngày hẹn', 'Đến ngày hẹn']}
@@ -232,8 +243,9 @@ export default function BookingsPanel({
           onChange={(v) => setRange(v)}
           allowEmpty={[true, true]}
           inputReadOnly
-          className="xl:max-w-[300px]"
+          className="md:max-w-[300px]"
         />
+        </div>
         <div className="max-w-full overflow-x-auto">
           <Segmented<StatusFilter>
             value={status}
@@ -250,7 +262,9 @@ export default function BookingsPanel({
         rowKey="id"
         columns={columns}
         dataSource={rows}
-        scroll={{ x: 1150 }}
+        // Tổng cột ~860px: vừa khung nội dung ở màn 1366px; màn hẹp hơn mới cuộn ngang trong bảng
+        scroll={{ x: 860 }}
+        tableLayout="fixed"
         pagination={{ pageSize: 20, hideOnSinglePage: true, showSizeChanger: false }}
         rowClassName={(b) => (b.status === 'new' ? 'bg-blush/60' : b.status === 'cancelled' ? 'opacity-60' : '')}
         locale={{

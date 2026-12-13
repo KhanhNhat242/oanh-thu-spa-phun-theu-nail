@@ -67,7 +67,20 @@ export default function HeroSlider({ children }: { children: ReactNode }) {
               isActive ? 'z-[2] opacity-100' : isPrev ? 'z-[1] opacity-100' : 'z-0 opacity-0'
             }`}
           >
-            <Image src={sl.src} alt={sl.alt} fill preload={i === 0} sizes="100vw" className={`object-cover ${isActive || isPrev ? 'hero-zoom' : ''}`} style={{ objectPosition: sl.position }} />
+            {/*
+              Ảnh ngang (~2.3:1) phủ khung theo kiểu cover: màn dọc / gần vuông thì ảnh bị phóng theo CHIỀU CAO,
+              bề rộng hiển thị ≈ 2.35 × chiều cao màn. sizes="100vw" cũ làm điện thoại 375px tải bản 384px (cao ~166px)
+              rồi kéo giãn lên 812px → mờ, vỡ hạt. Tính theo vh để trình duyệt chọn bản đủ nét.
+            */}
+            <Image
+              src={sl.src}
+              alt={sl.alt}
+              fill
+              preload={i === 0}
+              sizes="(max-aspect-ratio: 2/1) 235vh, 100vw"
+              className={`object-cover ${isActive || isPrev ? 'hero-zoom' : ''}`}
+              style={{ objectPosition: sl.position }}
+            />
           </div>
         )
       })}

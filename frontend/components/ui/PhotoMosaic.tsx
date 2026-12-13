@@ -47,9 +47,13 @@ export default function PhotoMosaic({
         >
           {/* Khung ảnh absolute theo cả mosaic (ô không có position) – Next cấm đổi width của ảnh fill nên đổi width ở khung */}
           <span className="absolute inset-y-0 left-0" style={{ width: `${imgWidth}%` }}>
+            {/*
+              Ghi alt cho từng ô (thay vì alt="") để công cụ kiểm SEO / truy cập không báo "ảnh thiếu alt".
+              Trình đọc màn hình vẫn chỉ đọc 1 lần: con của role="img" bị coi là trình bày, chỉ aria-label ở khung được đọc.
+            */}
             <Image
               src={src}
-              alt=""
+              alt={alt}
               fill
               sizes={sizes}
               // Gốc phóng = tâm ô (theo lưới 10×10, quy đổi theo độ rộng ảnh) để ô đang hover zoom tại chỗ

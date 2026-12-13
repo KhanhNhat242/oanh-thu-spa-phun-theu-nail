@@ -351,8 +351,9 @@ export default function BeforeAfterSlider({ categories, cases }: Props) {
                               selected ? 'border-rose' : 'border-transparent hover:border-pink'
                             }`}
                           >
-                            <span className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-xl bg-blush-strong">
-                              <Image src={c.after.src} alt="" fill sizes="56px" className="object-cover" />
+                            {/* aria-hidden: tên nút đã là chữ bên cạnh; alt vẫn ghi để công cụ kiểm không báo "ảnh thiếu alt" */}
+                            <span aria-hidden="true" className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-xl bg-blush-strong">
+                              <Image src={c.after.src} alt={c.after.alt || `Ảnh sau – ${c.condition}`} fill sizes="56px" className="object-cover" />
                             </span>
                             <span className="min-w-0">
                               <span className="block text-base font-semibold text-ink">{nb(c.condition)}</span>

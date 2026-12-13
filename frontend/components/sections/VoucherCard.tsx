@@ -156,7 +156,7 @@ export default function VoucherCard({ promo, index }: { promo: Promotion; index:
   const backInner = (
     <>
       <div>
-        <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Mẫu · Demo · {site.brand}</p>
+        <p className="text-[13px] font-semibold tracking-[0.16em] text-muted uppercase">Ưu đãi tại {site.brand}</p>
         <h3 className="mt-1.5 font-heading text-[21px] leading-tight font-semibold text-ink sm:text-2xl">
           {ed ? promo.highlight : highlight} — {nb(promo.title)}
         </h3>

@@ -68,6 +68,7 @@ export function Editable({
   multiline = false,
   placeholder = 'Nhập nội dung…',
   label,
+  commit,
 }: {
   path: Path
   value: string | undefined
@@ -76,13 +77,31 @@ export function Editable({
   placeholder?: string
   /** Tên trường cho trình đọc màn hình */
   label?: string
+  /** Thay cho ed.set(path, chữ) – khi một chữ phải đồng bộ thêm trường khác (vd. SĐT hiển thị ↔ SĐT gọi). Chỉ dùng từ Client Component */
+  commit?: (text: string) => void
 }) {
   const ed = useEditFor(path)
   if (!ed) return <>{children ?? value}</>
-  return <EditableText ed={ed} path={path} value={value ?? ''} multiline={multiline} placeholder={placeholder} label={label} />
+  return <EditableText ed={ed} path={path} value={value ?? ''} multiline={multiline} placeholder={placeholder} label={label} commit={commit} />
 }
 
-function EditableText({ ed, path, value, multiline, placeholder, label }: { ed: EditApi; path: Path; value: string; multiline: boolean; placeholder: string; label?: string }) {
+function EditableText({
+  ed,
+  path,
+  value,
+  multiline,
+  placeholder,
+  label,
+  commit,
+}: {
+  ed: EditApi
+  path: Path
+  value: string
+  multiline: boolean
+  placeholder: string
+  label?: string
+  commit?: (text: string) => void
+}) {
   const ref = useRef<HTMLSpanElement>(null)
   // Không render chữ bằng React (sẽ nhảy con trỏ khi gõ) – chỉ đồng bộ khi ô không được focus
   useLayoutEffect(() => {
@@ -102,7 +121,11 @@ function EditableText({ ed, path, value, multiline, placeholder, label }: { ed: 
       data-placeholder={placeholder}
       data-empty={value ? undefined : ''}
       className="cms-editable"
-      onInput={(e) => ed.set(path, e.currentTarget.textContent ?? '')}
+      onInput={(e) => {
+        const text = e.currentTarget.textContent ?? ''
+        if (commit) commit(text)
+        else ed.set(path, text)
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' && !multiline) {
           e.preventDefault()
@@ -133,8 +156,16 @@ export function EditPopover({ title, content, children, width = 520 }: { title: 
       trigger="click"
       title={title}
       destroyOnHidden
+      // Đủ chỗ phía nào thì mở phía đó (lật / dịch ngang khi gần mép khung xem trước)
+      autoAdjustOverflow
       content={
-        <div style={{ width: `min(${width}px, calc(100vw - 48px))` }} className="max-h-[70vh] overflow-y-auto pr-1" onKeyDown={(e) => e.stopPropagation()}>
+        // Khung nổi nằm trong iframe xem trước (thấp hơn cửa sổ): giới hạn theo chiều cao iframe để không bị cắt đáy,
+        // nội dung dài thì cuộn bên trong
+        <div
+          style={{ width: `min(${width}px, calc(100vw - 48px))`, maxHeight: 'min(70vh, calc(100vh - 200px))' }}
+          className="overflow-y-auto overscroll-contain pr-1 pb-1"
+          onKeyDown={(e) => e.stopPropagation()}
+        >
           {content}
         </div>
       }

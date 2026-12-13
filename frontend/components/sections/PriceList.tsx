@@ -1,8 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import ReflectiveFrame from '@/components/ui/ReflectiveFrame'
+import { ChevronIcon } from '@/components/ui/icons'
 import { useContent } from '@/components/providers/ContentProvider'
 import { AddItem, EditImage, EditTrigger, Editable, ItemTools, ShownNote, useEditFor } from '@/components/cms/edit'
 import { showLimit, shownIds } from '@/lib/cms/visibility'
@@ -90,6 +91,23 @@ export default function PriceList() {
   /** Ảnh mặc định khi danh mục chưa có ảnh (để admin bấm "Đổi ảnh" gắn ảnh) */
   const fallbackImage = { src: all.find((c) => c.image)?.image?.src ?? '/images/site/khong-gian-tiem.jpg', alt: '', position: '50% 50%' }
 
+  // Mép thanh tab còn tab bị khuất (mobile cuộn ngang) → hiện gợi ý cuộn ở mép đó
+  const [edges, setEdges] = useState({ left: false, right: false })
+  const updateEdges = useCallback(() => {
+    const el = tabListRef.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    setEdges((cur) => {
+      const next = { left: el.scrollLeft > 4, right: el.scrollLeft < max - 4 }
+      return cur.left === next.left && cur.right === next.right ? cur : next
+    })
+  }, [])
+  useEffect(() => {
+    updateEdges()
+    window.addEventListener('resize', updateEdges)
+    return () => window.removeEventListener('resize', updateEdges)
+  }, [updateEdges, tabs.length])
+
   // Mobile: thanh tab cuộn ngang → luôn đưa tab đang chọn vào giữa tầm nhìn (chỉ cuộn ngang, không kéo trang)
   useEffect(() => {
     const list = tabListRef.current
@@ -108,8 +126,9 @@ export default function PriceList() {
 
   return (
     <div className="mt-8 lg:mt-12">
-      {/* Thanh tab – giữ nguyên cơ chế */}
-      <div ref={tabListRef} role="tablist" aria-label="Danh mục bảng giá" className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+      {/* Thanh tab – giữ nguyên cơ chế. Mobile cuộn ngang: mép nào còn tab khuất thì mờ dần + nút mũi tên để khách biết còn tab */}
+      <div className="relative">
+      <div ref={tabListRef} onScroll={updateEdges} role="tablist" aria-label="Danh mục bảng giá" className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
         {tabs.map((c, i) => {
           const selected = c.id === current.id
           return (
@@ -136,6 +155,27 @@ export default function PriceList() {
             </button>
           )
         })}
+      </div>
+        {(['left', 'right'] as const).map((side) =>
+          edges[side] ? (
+            <div
+              key={side}
+              className={`pointer-events-none absolute inset-y-0 flex w-16 items-center sm:hidden ${
+                side === 'left' ? '-left-4 justify-start bg-gradient-to-r from-blush from-40% to-transparent pl-1' : '-right-4 justify-end bg-gradient-to-l from-blush from-40% to-transparent pr-1'
+              }`}
+            >
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label={side === 'left' ? 'Xem các danh mục phía trước' : 'Xem thêm danh mục'}
+                onClick={() => tabListRef.current?.scrollBy({ left: (side === 'left' ? -1 : 1) * tabListRef.current.clientWidth * 0.7, behavior: 'smooth' })}
+                className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full text-rose-deep"
+              >
+                <ChevronIcon className={`h-5 w-5 rounded-full bg-white shadow-soft ${side === 'left' ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
+          ) : null,
+        )}
       </div>
 
       {/* Trang quản trị: sửa tên / kéo / ẩn / xoá danh mục đang chọn, thêm danh mục (tên không gõ trong tab vì tab là nút bấm) */}

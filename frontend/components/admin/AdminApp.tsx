@@ -7,8 +7,9 @@ import { refillAfterRemove, shownIds } from '@/lib/cms/visibility'
 import * as api from '@/lib/admin-api'
 import { getList, listSection } from '@/lib/cms/lists'
 import { BOOKINGS_LIST, type AdminSnapshot, type BookingStatus, type Content } from '@/lib/cms/types'
+import { friendlyError } from '@/lib/cms/errors'
 import BookingsPanel from './BookingsPanel'
-import { TAB_KEYS, isEditTab, pickSections, tabInfo, type FromPreview, type TabKey, type ToPreview } from './preview-protocol'
+import { TAB_KEYS, isEditTab, pickSections, tabFromSlug, tabInfo, tabSlug, type FromPreview, type TabKey, type ToPreview } from './preview-protocol'
 import TrashPanel from './TrashPanel'
 
 /** Việc đang chờ admin quyết định khi còn thay đổi chưa lưu */
@@ -17,6 +18,18 @@ type Device = 'desktop' | 'mobile'
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const tabLabelText = (key: TabKey) => (key === 'trash' ? 'Thùng rác' : key === 'bookings' ? 'Lịch hẹn' : tabInfo(key).label)
+
+/** Mục mở lúc vào trang: theo ?muc= trên URL (AdminApp chỉ render trên trình duyệt, sau khi tải phiên) */
+function initialTab(): TabKey {
+  return tabFromSlug(new URLSearchParams(window.location.search).get('muc')) ?? 'site'
+}
+
+/** Ghi mục đang mở lên URL (replaceState: không tạo thêm lịch sử, không tải lại trang) */
+function writeTabToUrl(key: TabKey) {
+  const url = new URL(window.location.href)
+  url.searchParams.set('muc', tabSlug(key))
+  window.history.replaceState(window.history.state, '', url)
+}
 
 /** Áp một thao tác lên danh sách nằm trong bản nháp (trả về bản nháp mới, cùng các phần nội dung) */
 function editDraftList(saved: Content, draft: Partial<Content>, listKey: string, fn: (list: { id: string }[]) => void): Partial<Content> {
@@ -32,8 +45,11 @@ function editDraftList(saved: Content, draft: Partial<Content>, listKey: string,
  */
 export default function AdminApp({ initial, user }: { initial: AdminSnapshot; user: string }) {
   const [snap, setSnap] = useState(initial)
-  const [active, setActive] = useState<TabKey>('site')
-  const [draft, setDraft] = useState<Partial<Content> | null>(pickSections(initial.content, tabInfo('site').sections))
+  const [active, setActive] = useState<TabKey>(initialTab)
+  const [draft, setDraft] = useState<Partial<Content> | null>(() => {
+    const key = initialTab()
+    return isEditTab(key) ? pickSections(initial.content, tabInfo(key).sections) : null
+  })
   const [pending, setPending] = useState<Pending | null>(null)
   const [saving, setSaving] = useState(false)
   const [busyTrash, setBusyTrash] = useState<string | null>(null)
@@ -72,11 +88,20 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
     setDraft((d) => (d === null ? d : editDraftList(base, d, listKey, fn)))
   }, [])
 
-  const fail = useCallback((error: string) => msg.error({ content: error, duration: 7 }), [msg])
+  const fail = useCallback(
+    (error: string) => {
+      // Lỗi dữ liệu dạng đường dẫn kỹ thuật → câu dễ hiểu + chỉ rõ vị trí cần sửa
+      const f = friendlyError(error)
+      if (!f.where) return msg.error({ content: f.title, duration: 7 })
+      notice.error({ title: f.title, description: `Vị trí: ${f.where}`, duration: 10 })
+    },
+    [msg, notice],
+  )
 
   /** Chuyển tab ngay, nạp bản nháp từ dữ liệu đã lưu */
   const goTo = useCallback((key: TabKey, from: AdminSnapshot) => {
     setActive(key)
+    writeTabToUrl(key)
     setDraft(isEditTab(key) ? pickSections(from.content, tabInfo(key).sections) : null)
   }, [])
 

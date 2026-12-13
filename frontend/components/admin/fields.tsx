@@ -34,14 +34,15 @@ export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(
 /* Bố cục                                                              */
 /* ------------------------------------------------------------------ */
 
-export function Field({ label, hint, children, htmlFor }: { label: string; hint?: ReactNode; children: ReactNode; htmlFor?: string }) {
+export function Field({ label, hint, children, htmlFor, counted = false }: { label: string; hint?: ReactNode; children: ReactNode; htmlFor?: string; counted?: boolean }) {
   return (
     <div>
       <label htmlFor={htmlFor} className="mb-1.5 block text-[15px] font-semibold text-ink">
         {label}
       </label>
       {children}
-      {hint && <p className="mt-1.5 text-[13px] leading-snug text-muted">{hint}</p>}
+      {/* mt-6 khi ô có bộ đếm ký tự: antd đặt "113 / 250" nằm tuyệt đối dưới ô → không đè lên dòng gợi ý */}
+      {hint && <p className={`${counted ? 'mt-6' : 'mt-1.5'} text-[13px] leading-snug text-muted`}>{hint}</p>}
     </div>
   )
 }
@@ -75,7 +76,7 @@ export function TextField({ label, value, onChange, max, required, rows, hint, p
     'aria-required': required || undefined,
   }
   return (
-    <Field label={required ? `${label} *` : label} htmlFor={id} hint={empty ? <span className="text-danger">Không được để trống.</span> : hint}>
+    <Field label={required ? `${label} *` : label} htmlFor={id} counted={Boolean(rows)} hint={empty ? <span className="text-danger">Không được để trống.</span> : hint}>
       {rows ? (
         <Input.TextArea {...common} autoSize={{ minRows: rows, maxRows: 10 }} onChange={(e) => onChange(e.target.value)} />
       ) : (
@@ -217,6 +218,7 @@ export function ImageField<T extends ImageRef>({
           <Field
             label="Mô tả ảnh (alt) *"
             htmlFor={altId}
+            counted
             hint={
               hint ?? 'Tả đúng điều thấy trong ảnh (cho người khiếm thị và Google). Không ghi "chủ tiệm" nếu chưa chắc người trong ảnh.'
             }

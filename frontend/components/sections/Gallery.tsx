@@ -17,21 +17,42 @@ import { btnPrimary } from '@/lib/ui'
  * Khung thứ k hiển thị ảnh thứ k trong CMS (tâm ảnh `position` admin chỉnh được).
  * className: mobile (lưới 2 cột) + desktop (lưới 12 cột × 28 hàng 24px). Đủ đúng 8 ảnh mới dùng bố cục này.
  */
+// Mobile/tablet: lưới 2 cột, mọi ảnh cùng tỉ lệ 4:5 (trước đây trộn 4:3 / 16:9 / 3:4 + ảnh chiếm 2 cột → lưới lởm chởm)
+const M = 'aspect-[4/5] lg:aspect-auto'
 const SLOTS: string[] = [
   // Cột trái – dưới khối chữ, các ảnh lệch nhẹ để không thẳng hàng như lưới
-  'aspect-[4/3] lg:aspect-auto lg:col-span-3 lg:col-start-1 lg:row-span-7 lg:row-start-6',
-  'aspect-[4/3] lg:aspect-auto lg:col-span-2 lg:col-start-2 lg:row-span-6 lg:row-start-14',
-  'aspect-[4/3] lg:aspect-auto lg:col-span-3 lg:col-start-1 lg:row-span-6 lg:row-start-22',
+  `${M} lg:col-span-3 lg:col-start-1 lg:row-span-7 lg:row-start-6`,
+  `${M} lg:col-span-2 lg:col-start-2 lg:row-span-6 lg:row-start-14`,
+  `${M} lg:col-span-3 lg:col-start-1 lg:row-span-6 lg:row-start-22`,
   // Cột giữa – ảnh ngang trên, ảnh lớn (khu gội đầu – thấy rõ không gian), ảnh ngang dưới
-  'col-span-2 aspect-[16/9] lg:aspect-auto lg:col-span-5 lg:col-start-4 lg:row-span-6 lg:row-start-1',
-  'col-span-2 aspect-[4/3] lg:aspect-auto lg:col-span-5 lg:col-start-4 lg:row-span-12 lg:row-start-7',
-  'col-span-2 aspect-[16/9] lg:aspect-auto lg:col-span-4 lg:col-start-4 lg:row-span-8 lg:row-start-20',
+  `${M} lg:col-span-5 lg:col-start-4 lg:row-span-6 lg:row-start-1`,
+  `${M} lg:col-span-5 lg:col-start-4 lg:row-span-12 lg:row-start-7`,
+  `${M} lg:col-span-4 lg:col-start-4 lg:row-span-8 lg:row-start-20`,
   // Cột phải – ảnh dọc cao, ảnh ngang
-  'aspect-[3/4] lg:aspect-auto lg:col-span-3 lg:col-start-9 lg:row-span-11 lg:row-start-3',
-  'aspect-[3/4] lg:aspect-auto lg:col-span-4 lg:col-start-9 lg:row-span-7 lg:row-start-15',
+  `${M} lg:col-span-3 lg:col-start-9 lg:row-span-11 lg:row-start-3`,
+  `${M} lg:col-span-4 lg:col-start-9 lg:row-span-7 lg:row-start-15`,
 ]
 
-function PhotoButton({ img, index, onOpen }: { img: GalleryImage; index: number; onOpen: (i: number, el: HTMLElement) => void }) {
+/**
+ * Bề rộng hiển thị trên desktop theo số cột của khung (lưới 12 cột, khung ≤ 1240px → ~104px / cột).
+ * Trước đây mọi khung đều khai 560px → khung 2 cột (~186px) vẫn tải ảnh ~560px, nặng gấp 3 lần cần thiết.
+ */
+function slotSizes(slot: string) {
+  const span = Number(slot.match(/lg:col-span-(\d+)/)?.[1] ?? 6)
+  return `(min-width: 1024px) ${span * 104}px, 50vw`
+}
+
+function PhotoButton({
+  img,
+  index,
+  onOpen,
+  sizes = '(min-width: 1024px) 25vw, 50vw',
+}: {
+  img: GalleryImage
+  index: number
+  onOpen: (i: number, el: HTMLElement) => void
+  sizes?: string
+}) {
   return (
     <button
       type="button"
@@ -43,7 +64,7 @@ function PhotoButton({ img, index, onOpen }: { img: GalleryImage; index: number;
         src={img.src}
         alt={img.alt}
         fill
-        sizes="(min-width: 1024px) 560px, (min-width: 640px) 50vw, 100vw"
+        sizes={sizes}
         className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
         style={{ objectPosition: img.position }}
       />
@@ -172,7 +193,7 @@ export default function Gallery() {
 
             {gallery.map((img, i) => (
               <div key={img.id} className={`relative ${SLOTS[i]}`}>
-                <PhotoButton img={img} index={i} onOpen={open} />
+                <PhotoButton img={img} index={i} onOpen={open} sizes={slotSizes(SLOTS[i])} />
                 {tools(img)}
               </div>
             ))}

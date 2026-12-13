@@ -28,19 +28,23 @@ export const MessengerIcon = (p: P) => (
   </svg>
 )
 
+/**
+ * Chữ "Zalo" dạng logo. Cỡ chữ 11/24 ô vuông, nén ngang cho vừa ô → dùng ở cỡ ≥ h-6 (24px) để chữ ≥ 11px
+ * (nhỏ hơn thì khó đọc, công cụ kiểm tra khả năng truy cập báo lỗi chữ quá nhỏ).
+ */
 export const ZaloIcon = (p: P) => (
   <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden {...p}>
-    <text
-      x="12"
-      y="15.5"
-      textAnchor="middle"
-      fontSize="9.5"
-      fontWeight="700"
-      fontFamily="Arial, sans-serif"
-      fill="currentColor"
-    >
+    <text x="12" y="16" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="Arial, sans-serif" fill="currentColor" textLength="22" lengthAdjust="spacingAndGlyphs">
       Zalo
     </text>
+  </svg>
+)
+
+/** Bong bóng trò chuyện – nút gom các kênh liên hệ trên điện thoại */
+export const ChatIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5v-8Z" />
+    <path d="M8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01" strokeWidth={2.4} />
   </svg>
 )
 
