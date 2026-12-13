@@ -1,0 +1,745 @@
+[
+  {
+    "_id": "main",
+    "revision": 1,
+    "updatedAt": "2026-12-04T03:42:34.665Z",
+    "content": {
+      "site": {
+        "name": "OANH THƯ Spa-Phun Thêu-Nail",
+        "brand": "Oanh Thư",
+        "tagline": "Spa · Phun Thêu · Nail",
+        "owner": "Oanh Thư",
+        "area": "Vũng Tàu, TP. Hồ Chí Minh",
+        "phone": "0765876999",
+        "phoneDisplay": "0765 876 999",
+        "links": {
+          "tel": "tel:0765876999",
+          "zalo": "https://zalo.me/0765876999",
+          "facebook": "https://www.facebook.com/profile.php?id=61595225941960",
+          "messenger": "https://m.me/61595225941960",
+          "maps": "https://maps.app.goo.gl/v1uZJNQPGzziZNNt5",
+          "mapEmbed": "https://maps.google.com/maps?q=10.3393897,107.0834734&z=14&hl=vi&output=embed"
+        },
+        "hours": {
+          "open": "08:00",
+          "close": "20:00",
+          "label": "08:00 – 20:00, tất cả các ngày trong tuần"
+        }
+      },
+      "hero": {
+        "titleTop": "Đẹp hơn",
+        "titleScript": "mỗi ngày",
+        "desc": "Phun thêu mày – mí – môi, chăm sóc da, gội đầu dưỡng sinh, nail và làm tóc tại Vũng Tàu. Chủ tiệm trực tiếp làm, tỉ mỉ với từng khách.",
+        "ctaLabel": "Đặt lịch làm đẹp",
+        "slides": [
+          {
+            "id": "hero-slide-cham-soc-da",
+            "src": "/images/site/hero-slide-cham-soc-da.jpg",
+            "alt": "Kỹ thuật viên đeo khẩu trang và găng tay đen đang chăm sóc da mặt cho khách, phía sau là bộ ghế gỗ đỏ và máy xông",
+            "title": "Chăm sóc da",
+            "caption": "Làm sạch, nặn mụn, dưỡng ẩm",
+            "position": "46% 60%"
+          },
+          {
+            "id": "hero-slide-phun-may",
+            "src": "/images/site/hero-slide-phun-may.jpg",
+            "alt": "Kỹ thuật viên áo hồng đang phun mày cho khách nằm trên giường, bên cạnh là đèn soi lớn",
+            "title": "Phun thêu mày",
+            "caption": "Dáng mày hài hoà gương mặt",
+            "position": "57% 55%"
+          },
+          {
+            "id": "hero-slide-cham-soc-da-2",
+            "src": "/images/site/hero-slide-cham-soc-da-2.jpg",
+            "alt": "Kỹ thuật viên áo trắng đeo găng tay đen tỉ mỉ làm cho khách nằm trên giường phủ khăn xanh",
+            "title": "Tỉ mỉ từng khách",
+            "caption": "Làm kỹ, nhẹ tay, tư vấn rõ ràng",
+            "position": "52% 50%"
+          },
+          {
+            "id": "hero-slide-khong-gian",
+            "src": "/images/site/hero-slide-khong-gian.jpg",
+            "alt": "Không gian tiệm sáng sủa với giường chăm sóc da, máy móc, kệ khăn và mỹ phẩm",
+            "title": "Không gian tiệm",
+            "caption": "Sáng sủa, sạch sẽ, thoáng mát",
+            "position": "48% 50%"
+          }
+        ]
+      },
+      "about": {
+        "titleTop": "Tiệm nhỏ xinh của",
+        "titleMain": "Oanh Thư",
+        "desc": "Tiệm làm đẹp nhỏ tại Vũng Tàu, nơi bạn có thể phun mày môi, chăm sóc da, gội đầu, làm nail và làm tóc trong một lần ghé. Chủ tiệm trực tiếp tư vấn và thực hiện cho từng khách.",
+        "image": {
+          "src": "/images/site/phun-moi-ky-thuat-vien.jpg",
+          "alt": "Kỹ thuật viên búi tóc, đeo khẩu trang và găng tay đen đang phun môi cho khách nằm trên giường, bên cạnh đèn soi"
+        },
+        "usps": [
+          {
+            "id": "usp-1",
+            "title": "Trọn gói một điểm đến",
+            "desc": "mày môi, da, gội đầu, nail và tóc."
+          },
+          {
+            "id": "usp-2",
+            "title": "Chủ tiệm trực tiếp làm",
+            "desc": "tiệm nhỏ, tỉ mỉ, tư vấn tận tâm."
+          },
+          {
+            "id": "usp-3",
+            "title": "Nên đặt lịch sớm dịp lễ",
+            "desc": "tiệm thường đông khách."
+          }
+        ]
+      },
+      "services": {
+        "title": "5 nhóm dịch vụ làm đẹp tại tiệm",
+        "items": [
+          {
+            "id": "phun-theu",
+            "name": "Phun thêu mày – mí – môi",
+            "desc": "Dáng mày hài hoà gương mặt, viền mí gọn gàng, môi tươi tắn tự nhiên. Tư vấn kỹ màu và dáng trước khi làm.",
+            "tags": [
+              "Mày",
+              "Mí",
+              "Môi"
+            ],
+            "image": {
+              "src": "/images/site/phun-may-ky-thuat.jpg",
+              "alt": "Kỹ thuật viên tiệm Oanh Thư đang phun mày cho khách",
+              "position": "62% 40%"
+            },
+            "order": 1
+          },
+          {
+            "id": "cham-soc-da",
+            "name": "Chăm sóc da, nặn mụn",
+            "desc": "Làm sạch sâu, xông hơi, nặn mụn đúng cách và dưỡng ẩm để làn da thông thoáng, mềm mịn hơn mỗi ngày.",
+            "tags": [
+              "Chăm sóc da",
+              "Nặn mụn"
+            ],
+            "image": {
+              "src": "/images/site/cham-soc-da-xong-hoi.jpg",
+              "alt": "Kỹ thuật viên chăm sóc da cho khách bên máy xông hơi tại tiệm",
+              "position": "50% 40%"
+            },
+            "order": 2
+          },
+          {
+            "id": "goi-dau",
+            "name": "Gội đầu dưỡng sinh",
+            "desc": "Gội thảo dược, massage đầu, cổ và vai gáy nhẹ nhàng, giúp bạn thư giãn sau những ngày làm việc bận rộn.",
+            "tags": [
+              "Gội đầu dưỡng sinh"
+            ],
+            "image": {
+              "src": "/images/site/goi-dau-duong-sinh.jpg",
+              "alt": "Khu gội đầu dưỡng sinh sáng sủa với giường gội và máy chăm sóc tóc",
+              "position": "50% 30%"
+            },
+            "order": 3
+          },
+          {
+            "id": "nail-makeup",
+            "name": "Nail, makeup, triệt lông body",
+            "desc": "Sơn gel, vẽ móng xinh, makeup đi tiệc, đi chơi và triệt lông body để bạn tự tin diện mọi trang phục.",
+            "tags": [
+              "Nail",
+              "Makeup",
+              "Triệt lông body"
+            ],
+            "image": {
+              "src": "/images/site/triet-long-minh-hoa.jpg",
+              "alt": "Kỹ thuật viên đeo khẩu trang, găng tay đang triệt lông cánh tay cho khách",
+              "position": "50% 30%",
+              "illustrative": true
+            },
+            "order": 4
+          },
+          {
+            "id": "toc",
+            "name": "Nhuộm, duỗi tóc",
+            "desc": "Nhuộm màu tóc hợp xu hướng, duỗi thẳng suôn mượt, tư vấn kiểu phù hợp gương mặt và chất tóc của bạn.",
+            "tags": [
+              "Nhuộm tóc",
+              "Duỗi tóc"
+            ],
+            "image": {
+              "src": "/images/site/nhuom-toc-minh-hoa.jpg",
+              "alt": "Mái tóc thẳng suôn nhuộm hai màu đen và hồng khói, nhìn từ phía sau",
+              "position": "50% 40%",
+              "illustrative": true
+            },
+            "order": 5
+          }
+        ]
+      },
+      "pricing": {
+        "title": "Bảng Giá",
+        "demo": true,
+        "categories": [
+          {
+            "id": "phun-theu",
+            "name": "Phun thêu mày – mí – môi",
+            "image": {
+              "src": "/images/site/phun-may-ky-thuat.jpg",
+              "alt": "Kỹ thuật viên tiệm Oanh Thư đang phun mày cho khách",
+              "position": "62% 40%"
+            },
+            "groups": [
+              {
+                "id": "phun-theu-g1",
+                "items": [
+                  {
+                    "id": "phun-theu-g1-i1",
+                    "name": "Phun mày tán bột (ombre)",
+                    "price": 1500000,
+                    "from": false
+                  },
+                  {
+                    "id": "phun-theu-g1-i2",
+                    "name": "Điêu khắc mày sợi tự nhiên",
+                    "price": 1800000,
+                    "from": false
+                  },
+                  {
+                    "id": "phun-theu-g1-i3",
+                    "name": "Phun viền mí mở tròng",
+                    "price": 800000,
+                    "from": false
+                  },
+                  {
+                    "id": "phun-theu-g1-i4",
+                    "name": "Phun môi collagen",
+                    "price": 1800000,
+                    "from": false
+                  },
+                  {
+                    "id": "phun-theu-g1-i5",
+                    "name": "Khử thâm môi",
+                    "price": 1200000,
+                    "from": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cham-soc-da",
+            "name": "Chăm sóc da, nặn mụn",
+            "image": {
+              "src": "/images/site/cham-soc-da-xong-hoi.jpg",
+              "alt": "Kỹ thuật viên chăm sóc da cho khách bên máy xông hơi tại tiệm",
+              "position": "50% 40%"
+            },
+            "groups": [
+              {
+                "id": "cham-soc-da-g1",
+                "items": [
+                  {
+                    "id": "cham-soc-da-g1-i1",
+                    "name": "Chăm sóc da cơ bản",
+                    "price": 150000,
+                    "from": false
+                  },
+                  {
+                    "id": "cham-soc-da-g1-i2",
+                    "name": "Nặn mụn sạch + đắp mặt nạ dịu da",
+                    "price": 200000,
+                    "from": false
+                  },
+                  {
+                    "id": "cham-soc-da-g1-i3",
+                    "name": "Chăm sóc da chuyên sâu + điện di",
+                    "price": 300000,
+                    "from": false
+                  },
+                  {
+                    "id": "cham-soc-da-g1-i4",
+                    "name": "Liệu trình da mụn (5 buổi)",
+                    "price": 1200000,
+                    "from": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "goi-dau",
+            "name": "Gội đầu dưỡng sinh",
+            "image": {
+              "src": "/images/site/goi-dau-duong-sinh.jpg",
+              "alt": "Khu gội đầu dưỡng sinh sáng sủa với giường gội và máy chăm sóc tóc",
+              "position": "50% 30%"
+            },
+            "groups": [
+              {
+                "id": "goi-dau-g1",
+                "items": [
+                  {
+                    "id": "goi-dau-g1-i1",
+                    "name": "Gội đầu dưỡng sinh cơ bản",
+                    "price": 70000,
+                    "from": false
+                  },
+                  {
+                    "id": "goi-dau-g1-i2",
+                    "name": "Gội thảo dược + massage cổ vai gáy",
+                    "price": 120000,
+                    "from": false
+                  },
+                  {
+                    "id": "goi-dau-g1-i3",
+                    "name": "Gội dưỡng sinh trọn gói 60 phút",
+                    "price": 180000,
+                    "from": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nail-makeup",
+            "name": "Nail, makeup, triệt lông body",
+            "image": {
+              "src": "/images/site/triet-long-minh-hoa.jpg",
+              "alt": "Kỹ thuật viên đeo khẩu trang, găng tay đang triệt lông cánh tay cho khách",
+              "position": "50% 30%",
+              "illustrative": true
+            },
+            "groups": [
+              {
+                "id": "nail-makeup-g1",
+                "title": "Nail",
+                "items": [
+                  {
+                    "id": "nail-makeup-g1-i1",
+                    "name": "Sơn gel tay hoặc chân",
+                    "price": 80000,
+                    "from": false
+                  },
+                  {
+                    "id": "nail-makeup-g1-i2",
+                    "name": "Sơn gel + vẽ, đính đá",
+                    "price": 120000,
+                    "from": true
+                  },
+                  {
+                    "id": "nail-makeup-g1-i3",
+                    "name": "Cắt da, sửa móng",
+                    "price": 40000,
+                    "from": false
+                  }
+                ]
+              },
+              {
+                "id": "nail-makeup-g2",
+                "title": "Makeup",
+                "items": [
+                  {
+                    "id": "nail-makeup-g2-i1",
+                    "name": "Makeup đi chơi, chụp ảnh",
+                    "price": 200000,
+                    "from": false
+                  },
+                  {
+                    "id": "nail-makeup-g2-i2",
+                    "name": "Makeup dự tiệc",
+                    "price": 300000,
+                    "from": false
+                  }
+                ]
+              },
+              {
+                "id": "nail-makeup-g3",
+                "title": "Triệt lông body",
+                "items": [
+                  {
+                    "id": "nail-makeup-g3-i1",
+                    "name": "Triệt lông nách",
+                    "price": 100000,
+                    "from": false,
+                    "unit": "/lần"
+                  },
+                  {
+                    "id": "nail-makeup-g3-i2",
+                    "name": "Triệt lông tay hoặc chân",
+                    "price": 200000,
+                    "from": false,
+                    "unit": "/lần"
+                  },
+                  {
+                    "id": "nail-makeup-g3-i3",
+                    "name": "Triệt lông toàn thân",
+                    "price": 500000,
+                    "from": true,
+                    "unit": "/lần"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "toc",
+            "name": "Nhuộm, duỗi tóc",
+            "image": {
+              "src": "/images/site/nhuom-toc-minh-hoa.jpg",
+              "alt": "Mái tóc thẳng suôn nhuộm hai màu đen và hồng khói, nhìn từ phía sau",
+              "position": "50% 40%",
+              "illustrative": true
+            },
+            "groups": [
+              {
+                "id": "toc-g1",
+                "items": [
+                  {
+                    "id": "toc-g1-i1",
+                    "name": "Nhuộm màu thời trang",
+                    "price": 300000,
+                    "from": true
+                  },
+                  {
+                    "id": "toc-g1-i2",
+                    "name": "Duỗi tóc suôn thẳng",
+                    "price": 350000,
+                    "from": true
+                  },
+                  {
+                    "id": "toc-g1-i3",
+                    "name": "Nhuộm + hấp phục hồi tóc",
+                    "price": 450000,
+                    "from": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "beforeAfter": {
+        "title": "Hình ảnh trước – sau",
+        "categories": [
+          {
+            "id": "phun-theu",
+            "name": "Phun thêu mày – mí – môi"
+          },
+          {
+            "id": "cham-soc-da",
+            "name": "Chăm sóc da, nặn mụn"
+          },
+          {
+            "id": "goi-dau",
+            "name": "Gội đầu dưỡng sinh"
+          },
+          {
+            "id": "nail-makeup",
+            "name": "Nail, makeup, triệt lông body"
+          },
+          {
+            "id": "toc",
+            "name": "Nhuộm, duỗi tóc"
+          }
+        ],
+        "cases": [
+          {
+            "id": "phun-may-2",
+            "categoryId": "phun-theu",
+            "condition": "Mày mảnh, đuôi mày thiếu nét",
+            "solution": "Phun thêu mày",
+            "before": {
+              "src": "/images/site/truoc-sau/phun-may-2-truoc.jpg",
+              "alt": "Cận cảnh lông mày mảnh, đuôi mày thưa"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/phun-may-2-sau.jpg",
+              "alt": "Cận cảnh lông mày sau khi phun, dáng đều và đầy đặn"
+            }
+          },
+          {
+            "id": "phun-may-1",
+            "categoryId": "phun-theu",
+            "condition": "Mày thưa, nhạt màu",
+            "solution": "Phun thêu mày",
+            "before": {
+              "src": "/images/site/truoc-sau/phun-may-1-truoc.jpg",
+              "alt": "Lông mày thưa và nhạt, có đường kẻ định dáng trước khi làm"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/phun-may-1-sau.jpg",
+              "alt": "Lông mày sau khi phun thêu, dáng rõ và đậm màu hơn"
+            }
+          },
+          {
+            "id": "cham-soc-da-1",
+            "categoryId": "cham-soc-da",
+            "condition": "Da sạm, nhiều đốm nâu",
+            "solution": "Chăm sóc da",
+            "before": {
+              "src": "/images/site/truoc-sau/cham-soc-da-1-truoc.jpg",
+              "alt": "Gò má có nhiều đốm nâu, da sạm màu"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/cham-soc-da-1-sau.jpg",
+              "alt": "Gò má sau liệu trình chăm sóc da, da đều màu và sáng hơn"
+            }
+          },
+          {
+            "id": "cham-soc-da-2",
+            "categoryId": "cham-soc-da",
+            "condition": "Mụn viêm vùng má",
+            "solution": "Chăm sóc da, nặn mụn",
+            "before": {
+              "src": "/images/site/truoc-sau/cham-soc-da-2-truoc.jpg",
+              "alt": "Má và cằm có nhiều nốt mụn viêm đỏ"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/cham-soc-da-2-sau.jpg",
+              "alt": "Má và cằm sau liệu trình, mụn đã giảm rõ"
+            }
+          },
+          {
+            "id": "cham-soc-da-3",
+            "categoryId": "cham-soc-da",
+            "condition": "Da sần, nhiều mụn ẩn",
+            "solution": "Chăm sóc da, nặn mụn",
+            "before": {
+              "src": "/images/site/truoc-sau/cham-soc-da-3-truoc.jpg",
+              "alt": "Cận cảnh vùng da sần với nhiều mụn ẩn nhỏ"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/cham-soc-da-3-sau.jpg",
+              "alt": "Cận cảnh cùng vùng da sau liệu trình, mặt da mịn hơn"
+            }
+          },
+          {
+            "id": "cham-soc-da-4",
+            "categoryId": "cham-soc-da",
+            "condition": "Da xỉn màu, có mụn trán",
+            "solution": "Chăm sóc da, nặn mụn",
+            "before": {
+              "src": "/images/site/truoc-sau/cham-soc-da-4-truoc.jpg",
+              "alt": "Gương mặt nhìn thẳng, da xỉn màu và có mụn ở trán"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/cham-soc-da-4-sau.jpg",
+              "alt": "Cùng gương mặt sau liệu trình, da sáng và đều màu hơn"
+            }
+          },
+          {
+            "id": "triet-long-1",
+            "categoryId": "nail-makeup",
+            "condition": "Lông chân nhiều",
+            "solution": "Triệt lông body",
+            "before": {
+              "src": "/images/site/truoc-sau/triet-long-1-truoc.jpg",
+              "alt": "Cẳng chân có nhiều lông"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/triet-long-1-sau.jpg",
+              "alt": "Cẳng chân sau khi triệt lông, da mịn"
+            }
+          },
+          {
+            "id": "triet-long-2",
+            "categoryId": "nail-makeup",
+            "condition": "Lông tay rậm",
+            "solution": "Triệt lông body",
+            "before": {
+              "src": "/images/site/truoc-sau/triet-long-2-truoc.jpg",
+              "alt": "Cánh tay có lông rậm"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/triet-long-2-sau.jpg",
+              "alt": "Cánh tay sau khi triệt lông, da mịn"
+            }
+          },
+          {
+            "id": "nail-1",
+            "categoryId": "nail-makeup",
+            "condition": "Móng khô, ố vàng",
+            "solution": "Chăm sóc móng",
+            "before": {
+              "src": "/images/site/truoc-sau/nail-1-truoc.jpg",
+              "alt": "Móng tay khô, mặt móng ố vàng và sần"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/nail-1-sau.jpg",
+              "alt": "Móng tay sau khi chăm sóc, mặt móng sạch và bóng"
+            }
+          },
+          {
+            "id": "nail-2",
+            "categoryId": "nail-makeup",
+            "condition": "Móng ngắn, mép móng chưa đều",
+            "solution": "Làm nail",
+            "before": {
+              "src": "/images/site/truoc-sau/nail-2-truoc.jpg",
+              "alt": "Móng tay ngắn, mép móng chưa đều"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/nail-2-sau.jpg",
+              "alt": "Móng tay sau khi làm, dáng móng gọn và đều"
+            }
+          },
+          {
+            "id": "toc-1",
+            "categoryId": "toc",
+            "condition": "Tóc khô, màu cũ loang",
+            "solution": "Nhuộm tóc",
+            "before": {
+              "src": "/images/site/truoc-sau/toc-1-truoc.jpg",
+              "alt": "Mái tóc dài khô, màu nhuộm cũ loang lổ"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/toc-1-sau.jpg",
+              "alt": "Mái tóc sau khi nhuộm màu nâu khói, đều màu và bóng"
+            }
+          },
+          {
+            "id": "toc-2",
+            "categoryId": "toc",
+            "condition": "Tóc vàng loang, chân tóc đen",
+            "solution": "Nhuộm tóc",
+            "before": {
+              "src": "/images/site/truoc-sau/toc-2-truoc.jpg",
+              "alt": "Tóc vàng loang, phần chân tóc đã mọc đen"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/toc-2-sau.jpg",
+              "alt": "Tóc sau khi nhuộm màu nâu khói, đều màu từ chân tới ngọn"
+            }
+          },
+          {
+            "id": "toc-3",
+            "categoryId": "toc",
+            "condition": "Tóc xoăn rối, khô xơ",
+            "solution": "Duỗi tóc",
+            "before": {
+              "src": "/images/site/truoc-sau/toc-3-truoc.jpg",
+              "alt": "Mái tóc ngang vai xoăn rối và khô"
+            },
+            "after": {
+              "src": "/images/site/truoc-sau/toc-3-sau.jpg",
+              "alt": "Mái tóc sau khi duỗi, thẳng và suôn mượt"
+            }
+          }
+        ]
+      },
+      "promotions": {
+        "title": "Ưu đãi làm đẹp đón mùa lễ hội",
+        "desc": "Dịp lễ tiệm thường đông khách, bạn nên đặt lịch sớm để chọn được khung giờ ưng ý và nhận ưu đãi dành cho bạn cùng hội bạn thân.",
+        "items": [
+          {
+            "id": "lan-dau",
+            "highlight": "-10%",
+            "title": "Lần đầu trải nghiệm",
+            "desc": "Giảm 10% cho khách lần đầu ghé tiệm, áp dụng mọi nhóm dịch vụ.",
+            "serviceId": "cham-soc-da",
+            "note": "Báo mã \"LẦN ĐẦU\" khi đặt lịch"
+          },
+          {
+            "id": "di-nhom",
+            "highlight": "Tặng",
+            "title": "Đi cùng hội bạn",
+            "desc": "Nhóm từ 3 người làm nail, tặng mỗi người một lần sơn dưỡng móng.",
+            "serviceId": "nail-makeup",
+            "note": "Đặt lịch chung một khung giờ"
+          }
+        ]
+      },
+      "gallery": {
+        "title": "Không gian tiệm",
+        "subtitle": "Vũng Tàu",
+        "eyebrow": "Ảnh thật tại tiệm",
+        "desc": "Góc làm đẹp sạch sẽ, sáng sủa, nơi bạn được thư giãn trọn vẹn mỗi lần ghé.",
+        "ctaLabel": "Ghé tiệm – đặt lịch trước",
+        "items": [
+          {
+            "id": "phun-may-ky-thuat",
+            "src": "/images/site/phun-may-ky-thuat.jpg",
+            "alt": "Kỹ thuật viên đang phun mày cho khách tại giường làm đẹp",
+            "caption": "Tỉ mỉ từng đường phun",
+            "position": "50% 45%"
+          },
+          {
+            "id": "mi-can-canh",
+            "src": "/images/site/mi-can-canh.jpg",
+            "alt": "Cận cảnh đôi mắt với hàng mi cong và viền mí gọn gàng",
+            "caption": "Viền mí gọn gàng, tự nhiên",
+            "position": "50% 50%"
+          },
+          {
+            "id": "moi-can-canh",
+            "src": "/images/site/moi-can-canh.jpg",
+            "alt": "Cận cảnh đôi môi đỏ tươi sau khi phun",
+            "caption": "Màu môi tươi tắn",
+            "position": "50% 55%"
+          },
+          {
+            "id": "moi-sau-phun",
+            "src": "/images/site/moi-sau-phun.jpg",
+            "alt": "Cận cảnh đôi môi màu đỏ cam vừa phun xong, bàn tay đeo găng đen giữ nhẹ bên cạnh",
+            "caption": "Môi vừa phun xong",
+            "position": "50% 50%"
+          },
+          {
+            "id": "goi-dau-duong-sinh",
+            "src": "/images/site/goi-dau-duong-sinh.jpg",
+            "alt": "Khu gội đầu dưỡng sinh sáng sủa, rèm trắng và giường gội",
+            "caption": "Khu gội đầu dưỡng sinh",
+            "position": "50% 35%"
+          },
+          {
+            "id": "khong-gian-tiem",
+            "src": "/images/site/khong-gian-tiem.jpg",
+            "alt": "Không gian tiệm với bảng hiệu vàng, bộ ghế gỗ và giường chăm sóc da",
+            "caption": "Góc chăm sóc da ấm cúng",
+            "position": "50% 22%"
+          },
+          {
+            "id": "cham-soc-da-ao-xanh",
+            "src": "/images/site/cham-soc-da-ao-xanh.jpg",
+            "alt": "Kỹ thuật viên mặc áo xanh đang chăm sóc da mặt cho khách tại tiệm, bên cạnh đèn soi và máy chăm sóc da",
+            "caption": "Chăm sóc da tại tiệm",
+            "position": "50% 25%"
+          },
+          {
+            "id": "cham-soc-da-xong-hoi",
+            "src": "/images/site/cham-soc-da-xong-hoi.jpg",
+            "alt": "Chăm sóc da cho khách bên máy xông hơi, phía sau là chứng chỉ nghề",
+            "caption": "Chăm sóc da cùng máy xông hơi",
+            "position": "50% 40%"
+          }
+        ]
+      },
+      "booking": {
+        "title": "Đặt lịch hẹn chỉ trong 1 phút",
+        "desc": "Chọn dịch vụ, ngày và khung giờ phù hợp. Tiệm sẽ gọi lại xác nhận để giữ chỗ cho bạn, nhất là những ngày cận lễ.",
+        "steps": [
+          {
+            "id": "step-1",
+            "title": "Chọn dịch vụ và giờ",
+            "desc": "Điền thông tin vào form."
+          },
+          {
+            "id": "step-2",
+            "title": "Tiệm gọi xác nhận",
+            "desc": "Qua điện thoại hoặc Zalo."
+          },
+          {
+            "id": "step-3",
+            "title": "Đến tiệm làm đẹp",
+            "desc": "Đến đúng hẹn là làm ngay."
+          }
+        ]
+      },
+      "contact": {
+        "title": "Ghé tiệm hoặc liên hệ ngay",
+        "desc": "Gọi điện, nhắn Zalo hay ghé thẳng tiệm, Oanh Thư luôn sẵn lòng tư vấn cho bạn.",
+        "footerDesc": "Tiệm làm đẹp nhỏ xinh tại Vũng Tàu: phun thêu mày môi, chăm sóc da, gội đầu dưỡng sinh, nail và làm tóc. Chủ tiệm trực tiếp làm, tận tâm với từng khách ghé tiệm.",
+        "footerNote": "Giá và ưu đãi trên trang là thông tin tham khảo."
+      }
+    }
+  }
+]
