@@ -55,6 +55,8 @@ export const aboutImage = {
  * 7b52ebe8 + cfbf2411 (ảnh "sau" có trang điểm/đổi kiểu tóc – so sánh không trung thực),
  * a6d76060 + 2 ảnh download111 (chỉ 325–382px, vỡ nét).
  * Nhãn chữ in sẵn đã cắt bỏ: "Before/After" (nail-2), "Trước/Sau khi phun" (phun-may-2).
+ * phun-may-1, phun-may-2: ảnh gốc chụp khách nằm nghiêng (trán bên trái) → mỗi nửa xoay 90° thuận chiều kim đồng hồ
+ * rồi cắt 4:5 quanh 1 bên mày + mắt (18/12). Nửa ảnh gốc hẹp nên bản cắt nhỏ (428×535, 285×356).
  */
 
 const pair = (id: string, before: string, after: string) => ({
