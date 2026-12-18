@@ -11,6 +11,12 @@ interface Values {
   remember: boolean
 }
 
+// Tài khoản tester cho nút "Đăng nhập nhanh" – nhúng vào bundle lúc build (ai xem mã nguồn trang cũng đọc được).
+// Nút luôn hiện; chưa khai báo → bấm vào chỉ báo lỗi cấu hình (bản giao khách nên để trống).
+const TESTER_USERNAME = process.env.NEXT_PUBLIC_TESTER_USERNAME ?? ''
+const TESTER_PASSWORD = process.env.NEXT_PUBLIC_TESTER_PASSWORD ?? ''
+const hasTester = TESTER_USERNAME !== '' && TESTER_PASSWORD !== ''
+
 const noSubscribe = () => () => undefined
 const readExpired = () => new URLSearchParams(window.location.search).has('het-han')
 
@@ -49,6 +55,15 @@ export default function LoginForm() {
 
   const onFinish = (v: Values) => submit({ username: v.username.trim(), password: v.password, remember: v.remember === true })
 
+  // Tester không cần nhập tài khoản – vẫn đi qua backend để lấy token hợp lệ
+  const quickLogin = () => {
+    if (!hasTester) {
+      setError('Chưa cấu hình tài khoản tester (NEXT_PUBLIC_TESTER_USERNAME / NEXT_PUBLIC_TESTER_PASSWORD).')
+      return
+    }
+    return submit({ username: TESTER_USERNAME, password: TESTER_PASSWORD, remember: false })
+  }
+
   return (
     <Form<Values> layout="vertical" requiredMark={false} onFinish={onFinish} disabled={busy} initialValues={{ remember: false }}>
       {error && <Alert type="error" showIcon title={error} className="mb-5" role="alert" />}
@@ -74,6 +89,14 @@ export default function LoginForm() {
           Máy chủ đang khởi động lại sau thời gian nghỉ, có thể mất tới 1 phút. Bạn vui lòng chờ, không cần bấm lại.
         </p>
       )}
+      <div className="mt-5 border-t border-pink/60 pt-5">
+        <Button block onClick={quickLogin} loading={busy} className="whitespace-nowrap">
+          Đăng nhập nhanh
+        </Button>
+        <p className="mt-2 text-[13px] text-muted">
+          Dành cho tester: bỏ qua bước nhập tài khoản, mật khẩu và vào thẳng trang quản trị.
+        </p>
+      </div>
     </Form>
   )
 }
