@@ -5,9 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Button, ConfigProvider, Grid, Modal, Segmented, Select, Tabs, message, notification } from 'antd'
 import { refillAfterRemove, shownIds } from '@/lib/cms/visibility'
 import * as api from '@/lib/admin-api'
+import { bookingViewStatus } from '@/lib/cms/booking-status'
 import { getList, listSection } from '@/lib/cms/lists'
 import { BOOKINGS_LIST, type AdminSnapshot, type BookingStatus, type Content } from '@/lib/cms/types'
 import { friendlyError } from '@/lib/cms/errors'
+import { vietnamNow } from '@/lib/time'
 import BookingsPanel from './BookingsPanel'
 import { TAB_KEYS, isEditTab, pickSections, tabFromSlug, tabInfo, tabSlug, type FromPreview, type TabKey, type ToPreview } from './preview-protocol'
 import TrashPanel from './TrashPanel'
@@ -328,7 +330,14 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
     msg.success(trashId ? 'Đã xoá vĩnh viễn.' : 'Đã dọn sạch thùng rác.')
   }
 
-  const newBookings = snap.bookings.filter((b) => b.status === 'new').length
+  // Hôm nay (giờ Việt Nam) – gọi Date lúc khởi tạo được vì AdminApp chỉ render trên trình duyệt; qua nửa đêm tự đổi
+  const [today, setToday] = useState(() => vietnamNow().date)
+  useEffect(() => {
+    const t = setInterval(() => setToday(vietnamNow().date), 60_000)
+    return () => clearInterval(t)
+  }, [])
+
+  const newBookings = snap.bookings.filter((b) => bookingViewStatus(b, today) === 'new').length
 
   const tabLabel = (key: TabKey): ReactNode => {
     if (key === 'bookings') {
@@ -415,6 +424,7 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
             <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
               <BookingsPanel
                 bookings={snap.bookings}
+                today={today}
                 busyId={bookingsBusy}
                 onRefresh={() => void refreshBookings(true)}
                 onStatus={(id, st) => void setBookingStatus(id, st)}

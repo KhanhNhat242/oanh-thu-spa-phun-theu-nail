@@ -251,3 +251,15 @@ export const heroSlides: HeroSlide[] = [
     position: '48% 50%',
   },
 ]
+
+/**
+ * Bản cắt dọc 3:4 của ảnh slider Hero cho điện thoại (khoá = ảnh ngang). Ảnh ngang phủ màn dọc chỉ còn lộ ~20% bề rộng
+ * nên dễ cắt trúng đồ đạc (bình nước) và mờ. Admin đổi sang ảnh khác → không có trong bảng này → dùng ảnh admin chọn.
+ * Nguồn: hero2/3/4.png (cao 1184–1344px). Riêng "chăm sóc da" bản gốc chỉ cao 752px – cần xin tiệm ảnh lớn hơn.
+ */
+export const heroMobileImages: Record<string, string> = {
+  '/images/site/hero-slide-cham-soc-da.jpg': '/images/site/hero-mobile-cham-soc-da.jpg',
+  '/images/site/hero-slide-phun-may.jpg': '/images/site/hero-mobile-phun-may.jpg',
+  '/images/site/hero-slide-cham-soc-da-2.jpg': '/images/site/hero-mobile-cham-soc-da-2.jpg',
+  '/images/site/hero-slide-khong-gian.jpg': '/images/site/hero-mobile-khong-gian.jpg',
+}

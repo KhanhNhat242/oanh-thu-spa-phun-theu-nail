@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import Image from 'next/image'
+import HeroImage from '@/components/ui/HeroImage'
 import { PauseIcon, PlayIcon } from '@/components/ui/icons'
 import { useContent } from '@/components/providers/ContentProvider'
 import { AddItem, EditImage, Editable, ItemTools, ShownNote, useEditFor } from '@/components/cms/edit'
@@ -46,6 +46,18 @@ export default function HeroSlider({ children }: { children: ReactNode }) {
     return () => io.disconnect()
   }, [])
 
+  // Lúc mở trang chỉ tải ảnh đầu; các ảnh sau chờ trang tải xong để không tranh băng thông (ảnh 2 chiếu sau 5 giây)
+  const [loadRest, setLoadRest] = useState(false)
+  useEffect(() => {
+    const start = () => setLoadRest(true)
+    if (document.readyState === 'complete') {
+      const t = setTimeout(start, 0)
+      return () => clearTimeout(t)
+    }
+    window.addEventListener('load', start, { once: true })
+    return () => window.removeEventListener('load', start)
+  }, [])
+
   const go = (i: number) => {
     if (i === active) return
     setPrev(active)
@@ -67,20 +79,9 @@ export default function HeroSlider({ children }: { children: ReactNode }) {
               isActive ? 'z-[2] opacity-100' : isPrev ? 'z-[1] opacity-100' : 'z-0 opacity-0'
             }`}
           >
-            {/*
-              Ảnh ngang (~2.3:1) phủ khung theo kiểu cover: màn dọc / gần vuông thì ảnh bị phóng theo CHIỀU CAO,
-              bề rộng hiển thị ≈ 2.35 × chiều cao màn. sizes="100vw" cũ làm điện thoại 375px tải bản 384px (cao ~166px)
-              rồi kéo giãn lên 812px → mờ, vỡ hạt. Tính theo vh để trình duyệt chọn bản đủ nét.
-            */}
-            <Image
-              src={sl.src}
-              alt={sl.alt}
-              fill
-              preload={i === 0}
-              sizes="(max-aspect-ratio: 2/1) 235vh, 100vw"
-              className={`object-cover ${isActive || isPrev ? 'hero-zoom' : ''}`}
-              style={{ objectPosition: sl.position }}
-            />
+            {(i === 0 || isActive || loadRest || ed) && (
+              <HeroImage src={sl.src} alt={sl.alt} position={sl.position} first={i === 0} className={isActive || isPrev ? 'hero-zoom' : ''} />
+            )}
           </div>
         )
       })}

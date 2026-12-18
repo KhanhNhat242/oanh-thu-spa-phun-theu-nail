@@ -1,34 +1,48 @@
 import type { Metadata, Viewport } from 'next'
-import { Be_Vietnam_Pro, Dancing_Script, Playfair_Display } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
-import { Suspense } from 'react'
 import AntdProvider from '@/components/providers/AntdProvider'
 import { site } from '@/data/site'
 import { siteUrl } from '@/lib/site-url'
 
-// Font thân: dễ đọc, hỗ trợ đầy đủ dấu tiếng Việt
-const body = Be_Vietnam_Pro({
+/*
+ * Font tự host trong app/fonts (bản quyền OFL – file OFL-*.txt cùng thư mục). Lý do không dùng next/font/google:
+ * Google chia mỗi độ đậm thành 3 file latin / latin-ext / vietnamese, mà chữ ư ơ ă đ ĩ ũ nằm trong cả dải latin-ext
+ * → trang tiếng Việt luôn tải đủ 3 file mỗi độ đậm (18 file, báo cáo tester 07/12). Ở đây mỗi độ đậm 1 file, cắt sẵn
+ * chỉ còn chữ Latin + tiếng Việt (pyftsubset từ bản gốc github.com/google/fonts, cùng dải ký tự Google dùng) → 6 file.
+ */
+
+// Font thân: dễ đọc, hỗ trợ đầy đủ dấu tiếng Việt. Chỉ 3 độ đậm thực sự dùng (font-normal / font-medium / font-semibold)
+const body = localFont({
   variable: '--font-body',
-  subsets: ['latin', 'vietnamese'],
-  // Chỉ nạp 3 độ đậm thực sự dùng (font-normal / font-medium / font-semibold). 300 và 700 không có class nào dùng
-  // nhưng mỗi độ đậm thêm 2–3 file font (latin, latin-ext, vietnamese) → trang tải tới 22 file font
-  weight: ['400', '500', '600'],
+  src: [
+    { path: './fonts/be-vietnam-pro-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/be-vietnam-pro-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/be-vietnam-pro-600.woff2', weight: '600', style: 'normal' },
+  ],
   display: 'swap',
 })
 
-// Font tiêu đề: serif mềm mại, nữ tính
-const heading = Playfair_Display({
+// Font tiêu đề: serif mềm mại, nữ tính (font biến thiên 400–900)
+const heading = localFont({
   variable: '--font-heading-face',
-  subsets: ['latin', 'vietnamese'],
-  style: ['normal', 'italic'],
+  src: [
+    { path: './fonts/playfair-display.woff2', weight: '400 900', style: 'normal' },
+    { path: './fonts/playfair-display-italic.woff2', weight: '400 900', style: 'italic' },
+  ],
   display: 'swap',
+  adjustFontFallback: 'Times New Roman',
+  // Không tải trước: tranh băng thông với CSS / JS, làm trang hiện trễ hơn
+  preload: false,
 })
 
-// Font script: CHỈ dùng cho logo chữ và câu nhấn ngắn
-const script = Dancing_Script({
+// Font script: CHỈ dùng cho logo chữ và câu nhấn ngắn (font biến thiên 400–700)
+const script = localFont({
   variable: '--font-script-face',
-  subsets: ['latin', 'vietnamese'],
+  src: [{ path: './fonts/dancing-script.woff2', weight: '400 700', style: 'normal' }],
   display: 'swap',
+  // Không tải trước – cùng lý do với font tiêu đề
+  preload: false,
 })
 
 
@@ -72,9 +86,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           với cacheComponents Next huỷ phần dựng sẵn của MỌI trang nằm dưới nó → trang chủ mất H1 / nội dung trong HTML.
           Trang chủ không render component antd nào lúc dựng sẵn (form đặt lịch gắn sau, xem BookingForm.tsx).
         */}
-        <Suspense fallback={null}>
-          <AntdProvider>{children}</AntdProvider>
-        </Suspense>
+        <AntdProvider>{children}</AntdProvider>
       </body>
     </html>
   )

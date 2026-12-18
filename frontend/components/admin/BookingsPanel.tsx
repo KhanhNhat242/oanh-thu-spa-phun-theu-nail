@@ -1,17 +1,19 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Button, DatePicker, Input, Popconfirm, Segmented, Select, Table, type TableColumnsType } from 'antd'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 import { PhoneIcon, TrashIcon, ZaloIcon } from '@/components/ui/icons'
-import { BOOKING_RETENTION_DAYS, BOOKING_STATUSES, BOOKING_STATUS_LABELS, type Booking, type BookingStatus } from '@/lib/cms/types'
-import { formatDateKey, formatDateTime, vietnamNow } from '@/lib/time'
+import { BOOKING_VIEW_LABELS, BOOKING_VIEW_STATUSES, bookingStatusOptions, bookingViewStatus, toStoredStatus, type BookingViewStatus } from '@/lib/cms/booking-status'
+import { BOOKING_RETENTION_DAYS, type Booking, type BookingStatus } from '@/lib/cms/types'
+import { formatDateKey, formatDateTime } from '@/lib/time'
 
-type StatusFilter = BookingStatus | 'all'
+type StatusFilter = BookingViewStatus | 'all'
 
-const STATUS_DOT: Record<BookingStatus, string> = {
+const STATUS_DOT: Record<BookingViewStatus, string> = {
   new: 'bg-rose',
+  overdue: 'bg-danger',
   contacted: 'bg-pink',
   done: 'bg-muted',
   cancelled: 'bg-field',
@@ -45,7 +47,7 @@ function exportCsv(rows: Booking[], today: string) {
       `="${b.phone}"`,
       cell(b.serviceName),
       cell(b.note),
-      BOOKING_STATUS_LABELS[b.status],
+      BOOKING_VIEW_LABELS[bookingViewStatus(b, today)],
       formatDateTime(b.createdAt),
     ].join('\t'),
   )
@@ -71,12 +73,15 @@ function exportCsv(rows: Booking[], today: string) {
  */
 export default function BookingsPanel({
   bookings,
+  today,
   busyId,
   onRefresh,
   onStatus,
   onTrash,
 }: {
   bookings: Booking[]
+  /** Hôm nay theo giờ Việt Nam (yyyy-mm-dd) */
+  today: string
   /** id đang xử lý ('*' = đang tải lại) */
   busyId: string | null
   onRefresh: () => void
@@ -86,20 +91,12 @@ export default function BookingsPanel({
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<StatusFilter>('all')
   const [range, setRange] = useState<[Dayjs | null, Dayjs | null] | null>(null)
-  // Ngày hôm nay (giờ Việt Nam) chỉ lấy sau khi mount – không gọi Date lúc render (CLAUDE.md mục 5)
-  const [today, setToday] = useState<string | null>(null)
-  useEffect(() => {
-    const tick = () => setToday(vietnamNow().date)
-    tick()
-    const t = setInterval(tick, 60_000)
-    return () => clearInterval(t)
-  }, [])
 
   const counts = useMemo(() => {
-    const c: Record<StatusFilter, number> = { all: bookings.length, new: 0, contacted: 0, done: 0, cancelled: 0 }
-    for (const b of bookings) c[b.status]++
+    const c: Record<StatusFilter, number> = { all: bookings.length, new: 0, overdue: 0, contacted: 0, done: 0, cancelled: 0 }
+    for (const b of bookings) c[bookingViewStatus(b, today)]++
     return c
-  }, [bookings])
+  }, [bookings, today])
 
   const rows = useMemo(() => {
     const q = normalize(query.trim())
@@ -110,10 +107,10 @@ export default function BookingsPanel({
     return bookings
       .filter(
         (b) =>
-          (status === 'all' || b.status === status) && (!from || b.date >= from) && (!to || b.date <= to) && (!q || normalize(b.name).includes(q) || (digits.length > 0 && b.phone.includes(digits))),
+          (status === 'all' || bookingViewStatus(b, today) === status) && (!from || b.date >= from) && (!to || b.date <= to) && (!q || normalize(b.name).includes(q) || (digits.length > 0 && b.phone.includes(digits))),
       )
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  }, [bookings, query, status, range])
+  }, [bookings, today, query, status, range])
 
   const columns: TableColumnsType<Booking> = [
     {
@@ -127,8 +124,7 @@ export default function BookingsPanel({
             {b.time} · {formatDateKey(b.date)}
           </span>
           <span className="block text-[13px] text-muted first-letter:uppercase">{dayjs(b.date).format('dddd')}</span>
-          {today && b.date === today && <span className="mt-1 inline-block rounded-full bg-rose px-2 text-[13px] leading-6 font-semibold text-white">Hôm nay</span>}
-          {today && b.date < today && b.status === 'new' && <span className="mt-1 block text-[13px] font-semibold text-danger">Đã qua ngày hẹn</span>}
+          {b.date === today && <span className="mt-1 inline-block rounded-full bg-rose px-2 text-[13px] leading-6 font-semibold text-white">Hôm nay</span>}
           {/* "Gửi lúc" gộp vào đây (bớt 1 cột) để bảng vừa màn hình laptop, không phải cuộn ngang */}
           <span className="mt-1 block text-[13px] text-muted tabular-nums">Gửi {formatDateTime(b.createdAt)}</span>
         </span>
@@ -176,18 +172,18 @@ export default function BookingsPanel({
       key: 'status',
       width: 160,
       render: (_, b) => (
-        <Select<BookingStatus>
-          value={b.status}
+        <Select<BookingViewStatus>
+          value={bookingViewStatus(b, today)}
           className="w-full"
           aria-label={`Trạng thái lịch hẹn của ${b.name}`}
           loading={busyId === b.id}
-          onChange={(v) => onStatus(b.id, v)}
-          options={BOOKING_STATUSES.map((s) => ({
+          onChange={(v) => onStatus(b.id, toStoredStatus(v))}
+          options={bookingStatusOptions(b, today).map((s) => ({
             value: s,
             label: (
               <span className="inline-flex items-center gap-2">
                 <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_DOT[s]}`} />
-                {BOOKING_STATUS_LABELS[s]}
+                {BOOKING_VIEW_LABELS[s]}
               </span>
             ),
           }))}
@@ -197,7 +193,9 @@ export default function BookingsPanel({
     {
       title: <span className="sr-only">Xoá</span>,
       key: 'actions',
-      width: 60,
+      // Nút 48px (controlHeight) + đệm ô 2×16px = 80px. Để 60px thì nút tràn khỏi cột → bảng hiện thanh cuộn ngang dù màn rộng
+      width: 80,
+      align: 'center',
       render: (_, b) => (
         <Popconfirm
           title="Xoá lịch hẹn này?"
@@ -227,7 +225,7 @@ export default function BookingsPanel({
           <Button loading={busyId === '*'} onClick={onRefresh}>
             Tải lại
           </Button>
-          <Button type="primary" disabled={!rows.length || !today} onClick={() => today && exportCsv(rows, today)}>
+          <Button type="primary" disabled={!rows.length} onClick={() => exportCsv(rows, today)}>
             Xuất CSV ({rows.length})
           </Button>
         </div>
@@ -250,9 +248,9 @@ export default function BookingsPanel({
           <Segmented<StatusFilter>
             value={status}
             onChange={setStatus}
-            options={(['all', ...BOOKING_STATUSES] as StatusFilter[]).map((s) => ({
+            options={(['all', ...BOOKING_VIEW_STATUSES] as StatusFilter[]).map((s) => ({
               value: s,
-              label: `${s === 'all' ? 'Tất cả' : BOOKING_STATUS_LABELS[s]} (${counts[s]})`,
+              label: `${s === 'all' ? 'Tất cả' : BOOKING_VIEW_LABELS[s]} (${counts[s]})`,
             }))}
           />
         </div>
@@ -262,11 +260,11 @@ export default function BookingsPanel({
         rowKey="id"
         columns={columns}
         dataSource={rows}
-        // Tổng cột ~860px: vừa khung nội dung ở màn 1366px; màn hẹp hơn mới cuộn ngang trong bảng
-        scroll={{ x: 860 }}
+        // Cột cố định 770px + ghi chú tối thiểu ~110px: vừa khung nội dung ở màn 1366px; màn hẹp hơn mới cuộn ngang trong bảng
+        scroll={{ x: 880 }}
         tableLayout="fixed"
         pagination={{ pageSize: 20, hideOnSinglePage: true, showSizeChanger: false }}
-        rowClassName={(b) => (b.status === 'new' ? 'bg-blush/60' : b.status === 'cancelled' ? 'opacity-60' : '')}
+        rowClassName={(b) => (bookingViewStatus(b, today) === 'new' ? 'bg-blush/60' : b.status === 'cancelled' ? 'opacity-60' : '')}
         locale={{
           emptyText: <p className="py-8 text-[15px] text-muted">{bookings.length ? 'Không có lịch hẹn phù hợp bộ lọc.' : 'Chưa có lịch hẹn nào. Lịch khách gửi từ trang chủ sẽ hiện ở đây.'}</p>,
         }}

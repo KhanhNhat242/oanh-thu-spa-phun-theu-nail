@@ -38,6 +38,9 @@ export default function AntdProvider({ children }: { children: ReactNode }) {
         components: {
           Button: { fontWeight: 600, primaryShadow: 'none' },
           Form: { labelFontSize: 15, verticalLabelPadding: '0 0 6px' },
+          // controlHeight 48 làm ô lịch rộng 54px → bảng lịch ~414px, tràn màn điện thoại (vỡ trang).
+          // 40px → bảng 40×7 + 2×18 = 316px, vừa màn ≥ 320px; cao ô giữ 36px cho dễ chạm.
+          DatePicker: { cellWidth: 40, cellHeight: 36 },
         },
       }}
     >
