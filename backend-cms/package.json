@@ -21,7 +21,8 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "admin:hash-password": "node scripts/hash-password.mjs",
-    "seed:export": "node scripts/export-seed.mjs"
+    "seed:export": "node scripts/export-seed.mjs",
+    "media:import": "node --env-file=.env scripts/import-uploads.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

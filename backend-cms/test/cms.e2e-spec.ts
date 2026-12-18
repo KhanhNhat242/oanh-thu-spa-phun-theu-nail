@@ -17,8 +17,11 @@ import { hashPassword } from '../src/cms/domain/password.js';
 import { HitLimiter } from '../src/cms/domain/rate-limit.js';
 import { CMS_REPOSITORY } from '../src/cms/persistence/cms.repository.js';
 import { InMemoryCmsRepository } from '../src/cms/persistence/in-memory-cms.repository.js';
+import { InMemoryMediaRepository } from '../src/cms/persistence/in-memory-media.repository.js';
+import { MEDIA_REPOSITORY } from '../src/cms/persistence/media.repository.js';
 import { PublicController } from '../src/cms/public.controller.js';
 import { UploadsService } from '../src/cms/uploads.service.js';
+import sharp from 'sharp';
 
 describe('CMS API (e2e)', () => {
   let app: INestApplication<App>;
@@ -29,13 +32,13 @@ describe('CMS API (e2e)', () => {
       ADMIN_USERNAME: 'admin',
       ADMIN_PASSWORD_HASH: await hashPassword('mat-khau-thu-nghiem'),
       SESSION_SECRET: 's'.repeat(40),
-      UPLOAD_DIR: './.tmp/test-uploads',
     };
     const moduleRef = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, load: [() => env] }), AuthModule],
       controllers: [PublicController, AdminController],
       providers: [
         { provide: CMS_REPOSITORY, useValue: new InMemoryCmsRepository() },
+        { provide: MEDIA_REPOSITORY, useValue: new InMemoryMediaRepository() },
         { provide: WriteQueue, useValue: new WriteQueue() },
         { provide: HitLimiter, useValue: new HitLimiter(5, 10 * 60 * 1000) },
         { provide: APP_FILTER, useClass: CmsExceptionFilter },
@@ -119,6 +122,29 @@ describe('CMS API (e2e)', () => {
 
     const list = await request(server).get('/api/admin/bookings').set('Authorization', `Bearer ${token}`).expect(200);
     expect(list.body).toHaveLength(1);
+  });
+
+  it('stores an uploaded image in the database and serves it from /media', async () => {
+    const server = app.getHttpServer();
+    const auth = { Authorization: `Bearer ${token}` };
+    const png = await sharp({ create: { width: 2400, height: 1200, channels: 3, background: '#e8a0b4' } }).png().toBuffer();
+
+    const up = await request(server).post('/api/admin/uploads').set(auth).attach('file', png, { filename: 'a.png', contentType: 'image/png' }).expect(201);
+    expect(up.body.src).toMatch(/^\/media\/[0-9a-f-]{36}\.webp$/);
+
+    const img = await request(server).get(up.body.src).buffer(true).expect(200);
+    expect(img.headers['content-type']).toBe('image/webp');
+    const meta = await sharp(img.body as Buffer).metadata();
+    expect(meta).toMatchObject({ format: 'webp', width: 1920, height: 960 });
+
+    const lib = await request(server).get('/api/admin/images').set(auth).expect(200);
+    expect(lib.body[0]).toEqual({ src: up.body.src, uploaded: true });
+
+    await request(server)
+      .post('/api/admin/uploads')
+      .set(auth)
+      .attach('file', Buffer.from('khong phai anh'), { filename: 'a.txt', contentType: 'text/plain' })
+      .expect(415);
   });
 
   it('answers 404 for an unknown media file', async () => {

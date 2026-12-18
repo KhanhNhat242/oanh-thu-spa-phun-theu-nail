@@ -14,8 +14,6 @@ export const envSchema = z.object({
   ADMIN_PASSWORD_HASH: z.string().optional(),
   SESSION_SECRET: z.string().optional(),
   ADMIN_COOKIE_INSECURE: z.string().optional(),
-  /** Thư mục lưu ảnh tải lên (mặc định ./storage/uploads) */
-  UPLOAD_DIR: z.string().optional(),
   /** Danh sách origin của frontend được gọi API, cách nhau bằng dấu phẩy */
   CORS_ORIGINS: z.string().optional(),
   /** Số proxy đứng trước app (nginx…) để lấy đúng IP khách cho giới hạn đăng nhập / đặt lịch. 0 = không có */

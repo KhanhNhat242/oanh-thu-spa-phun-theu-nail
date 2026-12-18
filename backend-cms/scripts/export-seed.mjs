@@ -23,9 +23,10 @@ await mkdir(out, { recursive: true });
 
 const files = {
   [COLLECTIONS.contents]: [{ _id: CONTENT_DOC_ID, revision: 1, updatedAt: new Date().toISOString(), content }],
-  // Thùng rác và lịch hẹn mặc định trống – app tự thêm bản ghi khi dùng
+  // Thùng rác, lịch hẹn và ảnh tải lên mặc định trống – app tự thêm bản ghi khi dùng
   [COLLECTIONS.trash]: [],
   [COLLECTIONS.bookings]: [],
+  [COLLECTIONS.media]: [],
 };
 for (const [name, docs] of Object.entries(files)) {
   await writeFile(path.join(out, `${name}.json`), `${JSON.stringify(docs, null, 2)}\n`, 'utf8');

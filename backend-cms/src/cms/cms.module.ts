@@ -9,7 +9,18 @@ import { WriteQueue } from './domain/exclusive.js';
 import { HitLimiter } from './domain/rate-limit.js';
 import { CMS_REPOSITORY } from './persistence/cms.repository.js';
 import { MongoCmsRepository } from './persistence/mongo-cms.repository.js';
-import { BOOKING_MODEL, BookingSchema, CONTENT_MODEL, ContentSchema, TRASH_MODEL, TrashSchema } from './persistence/mongo.schemas.js';
+import { MEDIA_REPOSITORY } from './persistence/media.repository.js';
+import { MongoMediaRepository } from './persistence/mongo-media.repository.js';
+import {
+  BOOKING_MODEL,
+  BookingSchema,
+  CONTENT_MODEL,
+  ContentSchema,
+  MEDIA_MODEL,
+  MediaSchema,
+  TRASH_MODEL,
+  TrashSchema,
+} from './persistence/mongo.schemas.js';
 import { PublicController } from './public.controller.js';
 import { PurgeScheduler } from './purge.scheduler.js';
 import { UploadsService } from './uploads.service.js';
@@ -20,11 +31,13 @@ import { UploadsService } from './uploads.service.js';
       { name: CONTENT_MODEL, schema: ContentSchema },
       { name: TRASH_MODEL, schema: TrashSchema },
       { name: BOOKING_MODEL, schema: BookingSchema },
+      { name: MEDIA_MODEL, schema: MediaSchema },
     ]),
   ],
   controllers: [PublicController, AdminController],
   providers: [
     { provide: CMS_REPOSITORY, useClass: MongoCmsRepository },
+    { provide: MEDIA_REPOSITORY, useClass: MongoMediaRepository },
     // Một hàng đợi ghi dùng chung cho nội dung, thùng rác và lịch hẹn
     { provide: WriteQueue, useValue: new WriteQueue() },
     // Form Đặt lịch: 5 lần / 10 phút mỗi IP

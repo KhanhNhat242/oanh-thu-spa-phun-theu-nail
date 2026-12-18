@@ -5,16 +5,19 @@ import { Schema } from 'mongoose';
  *  - cms_contents : 1 bản ghi `_id = "main"` chứa toàn bộ nội dung + số phiên bản
  *  - cms_trash    : thùng rác (xoá mềm, giữ 30 ngày)
  *  - bookings     : lịch hẹn khách gửi (dữ liệu cá nhân, tự xoá 90 ngày sau ngày hẹn)
+ *  - cms_media    : ảnh admin tải lên (WebP đã nén, `_id` = tên file "<uuid>.webp")
  */
 export const COLLECTIONS = {
   contents: 'cms_contents',
   trash: 'cms_trash',
   bookings: 'bookings',
+  media: 'cms_media',
 } as const;
 
 export const CONTENT_MODEL = 'CmsContent';
 export const TRASH_MODEL = 'CmsTrash';
 export const BOOKING_MODEL = 'Booking';
+export const MEDIA_MODEL = 'CmsMedia';
 
 /** Mã bản ghi nội dung duy nhất */
 export const CONTENT_DOC_ID = 'main';
@@ -66,3 +69,14 @@ export const BookingSchema = new Schema(
 );
 BookingSchema.index({ createdAt: -1 });
 BookingSchema.index({ phone: 1, date: 1, time: 1, serviceId: 1 });
+
+export const MediaSchema = new Schema(
+  {
+    _id: { type: String, required: true },
+    data: { type: Buffer, required: true },
+    size: { type: Number, required: true },
+    createdAt: { type: Date, required: true },
+  },
+  { ...base, collection: COLLECTIONS.media },
+);
+MediaSchema.index({ createdAt: -1 });
