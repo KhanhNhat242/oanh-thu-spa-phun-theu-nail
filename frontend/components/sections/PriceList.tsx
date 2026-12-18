@@ -116,6 +116,21 @@ export default function PriceList() {
     list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
   }, [activeIndex])
 
+  // Nút ‹ › của thanh tab mobile: không có tab khuất ở mép đó thì ẩn nhưng vẫn giữ chỗ
+  const scrollButton = (side: 'left' | 'right') => (
+    <button
+      type="button"
+      tabIndex={-1}
+      disabled={!edges[side]}
+      aria-hidden={!edges[side]}
+      aria-label={side === 'left' ? 'Xem các danh mục phía trước' : 'Xem thêm danh mục'}
+      onClick={() => tabListRef.current?.scrollBy({ left: (side === 'left' ? -1 : 1) * tabListRef.current.clientWidth * 0.7, behavior: 'smooth' })}
+      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-rose-deep sm:hidden ${edges[side] ? '' : 'invisible'}`}
+    >
+      <ChevronIcon className={`h-6 w-6 rounded-full bg-white shadow-soft ${side === 'left' ? 'rotate-180' : ''}`} />
+    </button>
+  )
+
   const onKeyDown = (e: KeyboardEvent, i: number) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     e.preventDefault()
@@ -126,9 +141,12 @@ export default function PriceList() {
 
   return (
     <div className="mt-8 lg:mt-12">
-      {/* Thanh tab – giữ nguyên cơ chế. Mobile cuộn ngang: mép nào còn tab khuất thì mờ dần + nút mũi tên để khách biết còn tab */}
-      <div className="relative">
-      <div ref={tabListRef} onScroll={updateEdges} role="tablist" aria-label="Danh mục bảng giá" className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+      {/* Thanh tab – giữ nguyên cơ chế. Mobile cuộn ngang: mép nào còn tab khuất thì hiện nút mũi tên (không làm mờ mép) */}
+      {/* Mobile: nút ‹ › nằm 2 bên NGOÀI vùng cuộn (không đè lên chữ tab – khách yêu cầu 18/12); luôn giữ chỗ (ẩn bằng
+          invisible) để bề rộng vùng tab không nhảy khi cuộn tới đầu / cuối */}
+      <div className="-mx-4 flex items-center sm:mx-0 sm:block">
+        {scrollButton('left')}
+      <div ref={tabListRef} onScroll={updateEdges} role="tablist" aria-label="Danh mục bảng giá" className="no-scrollbar relative flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center">
         {tabs.map((c, i) => {
           const selected = c.id === current.id
           return (
@@ -156,26 +174,7 @@ export default function PriceList() {
           )
         })}
       </div>
-        {(['left', 'right'] as const).map((side) =>
-          edges[side] ? (
-            <div
-              key={side}
-              className={`pointer-events-none absolute inset-y-0 flex w-16 items-center sm:hidden ${
-                side === 'left' ? '-left-4 justify-start bg-gradient-to-r from-blush from-40% to-transparent pl-1' : '-right-4 justify-end bg-gradient-to-l from-blush from-40% to-transparent pr-1'
-              }`}
-            >
-              <button
-                type="button"
-                tabIndex={-1}
-                aria-label={side === 'left' ? 'Xem các danh mục phía trước' : 'Xem thêm danh mục'}
-                onClick={() => tabListRef.current?.scrollBy({ left: (side === 'left' ? -1 : 1) * tabListRef.current.clientWidth * 0.7, behavior: 'smooth' })}
-                className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full text-rose-deep"
-              >
-                <ChevronIcon className={`h-5 w-5 rounded-full bg-white shadow-soft ${side === 'left' ? 'rotate-180' : ''}`} />
-              </button>
-            </div>
-          ) : null,
-        )}
+        {scrollButton('right')}
       </div>
 
       {/* Trang quản trị: sửa tên / kéo / ẩn / xoá danh mục đang chọn, thêm danh mục (tên không gõ trong tab vì tab là nút bấm) */}

@@ -49,10 +49,10 @@ export const services: Service[] = [
     tags: ['Nail', 'Makeup', 'Triệt lông body'],
     desc: 'Sơn gel, vẽ móng xinh, makeup đi tiệc, đi chơi và triệt lông body để bạn tự tin diện mọi trang phục.',
     image: {
-      src: '/images/site/triet-long-minh-hoa.jpg', // khách gửi 27/11/2026 – ảnh gốc chỉ 356×505
-      alt: 'Kỹ thuật viên đeo khẩu trang, găng tay đang triệt lông cánh tay cho khách',
-      position: '50% 30%',
-      illustrative: true,
+      // gốc: 920340260 – ảnh thật tại tiệm (18/12/2026 – thay ảnh 356×505 bị vỡ nét), khớp frontend/data/services.ts
+      src: '/images/site/laser-ky-thuat-vien.jpg',
+      alt: 'Kỹ thuật viên đeo khẩu trang, găng tay đen cầm đầu máy laser dưới đèn soi tại tiệm',
+      position: '55% 40%',
     },
   },
   {

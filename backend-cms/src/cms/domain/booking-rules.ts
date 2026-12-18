@@ -5,7 +5,8 @@ import { CmsError, DAY } from './errors.js';
 import { formatDateKey, getTimeSlots, vietnamNow } from './time.js';
 import { BOOKING_RETENTION_DAYS, type Booking, type FixedService } from './types.js';
 
-const PHONE_RE = /^0\d{9}$/;
+/** SĐT di động Việt Nam: 10 số, đầu 03 / 05 / 07 / 08 / 09 (chặn 0000000000, số bàn 02…). Khớp frontend BookingForm.tsx */
+const PHONE_RE = /^0(3|5|7|8|9)[0-9]{8}$/;
 /** Họ tên: chỉ chữ cái (có dấu), khoảng trắng, dấu chấm / gạch nối / nháy đơn – chặn thẻ HTML, emoji, ký tự lạ */
 const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -58,7 +59,7 @@ export function cleanBooking(
   if (!name || name.length > 60) throw new CmsError('Vui lòng nhập họ tên (tối đa 60 ký tự).');
   if (!NAME_RE.test(name)) throw new CmsError('Họ tên chỉ gồm chữ cái và khoảng trắng.');
   if ((name.match(/\p{L}/gu) ?? []).length < 2) throw new CmsError('Họ tên cần ít nhất 2 chữ cái.');
-  if (!PHONE_RE.test(phone)) throw new CmsError('Số điện thoại gồm 10 số, bắt đầu bằng 0.');
+  if (!PHONE_RE.test(phone)) throw new CmsError('Số điện thoại di động gồm 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.');
   if (!service) throw new CmsError('Vui lòng chọn dịch vụ.');
   if (note.length > 300) throw new CmsError('Ghi chú tối đa 300 ký tự.');
 

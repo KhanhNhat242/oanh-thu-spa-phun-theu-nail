@@ -18,6 +18,11 @@ import TrashPanel from './TrashPanel'
 type Pending = { kind: 'tab'; key: TabKey } | { kind: 'logout' }
 type Device = 'desktop' | 'mobile'
 
+/** Viewport CSS của iPhone 16 Pro Max (440×956pt, bo góc màn ~55pt) – khung "Điện thoại" giữ đúng tỉ lệ này */
+const PHONE = { w: 440, h: 956, radius: 55 } as const
+/** Viền khung máy (ring-8) nằm ngoài kích thước màn hình */
+const PHONE_BEZEL = 8
+
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const tabLabelText = (key: TabKey) => (key === 'trash' ? 'Thùng rác' : key === 'bookings' ? 'Lịch hẹn' : tabInfo(key).label)
 
@@ -62,6 +67,22 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
   const [notice, noticeCtx] = notification.useNotification()
   const screens = Grid.useBreakpoint()
   const frameRef = useRef<HTMLIFrameElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  /** Tỉ lệ thu nhỏ khung điện thoại để vừa vùng xem trước (không phóng to quá kích thước thật) */
+  const [phoneScale, setPhoneScale] = useState(1)
+
+  useEffect(() => {
+    const stage = stageRef.current
+    if (device !== 'mobile' || !stage) return
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      const s = Math.min(1, (width - PHONE_BEZEL * 2) / PHONE.w, (height - PHONE_BEZEL * 2) / PHONE.h)
+      setPhoneScale(Math.max(0.1, s))
+    })
+    ro.observe(stage)
+    return () => ro.disconnect()
+    // active: vùng xem trước được gắn lại khi quay về từ tab Lịch hẹn / Thùng rác
+  }, [device, active])
   /** Số thứ tự thay đổi mới nhất nhận từ iframe (gửi kèm lại để iframe bỏ qua bản cũ) */
   const seqRef = useRef(0)
 
@@ -453,14 +474,25 @@ export default function AdminApp({ initial, user }: { initial: AdminSnapshot; us
                 />
               </div>
 
-              {/* Bản xem trước: chính section của trang chủ. Điện thoại = khung 390px để bố cục mobile hiển thị đúng */}
-              <div className={`min-h-0 flex-1 overflow-hidden ${device === 'mobile' ? 'flex justify-center p-4' : ''}`}>
-                <iframe
-                  ref={frameRef}
-                  src="/admin/preview"
-                  title={`Xem trước và sửa: ${editTab?.label ?? ''}`}
-                  className={`block h-full border-0 bg-white ${device === 'mobile' ? 'w-[390px] max-w-full rounded-[24px] shadow-lift ring-8 ring-ink' : 'w-full'}`}
-                />
+              {/* Bản xem trước: chính section của trang chủ. Điện thoại = viewport iPhone 16 Pro Max (440×956),
+                  thu nhỏ cả khung cho vừa vùng xem trước để giữ đúng tỉ lệ màn hình */}
+              <div ref={stageRef} className={`min-h-0 flex-1 overflow-hidden ${device === 'mobile' ? 'flex items-center justify-center p-6' : ''}`}>
+                <div
+                  className={device === 'mobile' ? 'shrink-0 overflow-hidden bg-white shadow-lift ring-8 ring-ink' : 'h-full w-full'}
+                  style={device === 'mobile' ? { width: PHONE.w * phoneScale, height: PHONE.h * phoneScale, borderRadius: PHONE.radius * phoneScale } : undefined}
+                >
+                  <iframe
+                    ref={frameRef}
+                    src="/admin/preview"
+                    title={`Xem trước và sửa: ${editTab?.label ?? ''}`}
+                    className={`block border-0 bg-white ${device === 'mobile' ? '' : 'h-full w-full'}`}
+                    style={
+                      device === 'mobile'
+                        ? { width: PHONE.w, height: PHONE.h, transform: `scale(${phoneScale})`, transformOrigin: 'top left' }
+                        : undefined
+                    }
+                  />
+                </div>
               </div>
 
               <div className="shrink-0 border-t border-pink/60 bg-white">

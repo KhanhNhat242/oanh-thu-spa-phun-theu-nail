@@ -45,6 +45,11 @@ describe('BookingsService', () => {
 
   it.each([
     [{ phone: '12345' }, 'Số điện thoại'],
+    [{ phone: '0000000000' }, 'Số điện thoại'],
+    [{ phone: '0123456789' }, 'Số điện thoại'],
+    [{ phone: '0283 456 789' }, 'Số điện thoại'],
+    [{ phone: '0461234567' }, 'Số điện thoại'],
+    [{ phone: '09012345678' }, 'Số điện thoại'],
     [{ service: 'spa-moi' }, 'chọn dịch vụ'],
     [{ date: '2026-12-03' }, 'Ngày hẹn đã qua'],
     [{ date: '2026-12-04', time: '09:30' }, 'Khung giờ này đã qua'],

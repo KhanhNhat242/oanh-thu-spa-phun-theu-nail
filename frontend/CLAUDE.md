@@ -138,7 +138,7 @@ Không dùng các khuôn quen thuộc không mang thông tin:
 ## 6. Đặt lịch (F2) — quy tắc xử lý
 - Form đặt lịch gửi `POST /api/bookings` tới backend CMS của tiệm (`lib/api.ts`, REQUIREMENTS 7.4 – C6). **Không** gửi dữ liệu khách cho dịch vụ bên thứ ba, không ghi log nội dung lịch hẹn.
 - Backend kiểm tra lại toàn bộ dữ liệu (không tin client), giới hạn số lần gửi theo IP, lịch hẹn tự xoá 90 ngày sau ngày hẹn. Chỉ admin đã đăng nhập xem được (API `/api/admin/*` kiểm tra token Bearer).
-- Validate: họ tên bắt buộc; SĐT VN 10 số bắt đầu bằng 0; dịch vụ bắt buộc (5 nhóm); ngày ≥ hôm nay; giờ trong khung giờ mở cửa (từ `data/site.ts`).
+- Validate: họ tên bắt buộc; SĐT di động VN `^0(3|5|7|8|9)[0-9]{8}$` (frontend + backend cùng biểu thức; ô nhập `inputMode="numeric"`, chỉ nhận chữ số, "+84…" tự đổi về "0…"); dịch vụ bắt buộc (5 nhóm); ngày ≥ hôm nay; giờ trong khung giờ mở cửa (từ `data/site.ts`).
 - Khi submit hợp lệ: hiện xác nhận tóm tắt lịch hẹn + nút **"Gọi xác nhận"** (`tel:`) và **"Nhắn Zalo"**, có nút sao chép nội dung lịch hẹn. Ghi rõ "Tiệm sẽ liên hệ xác nhận".
 - Nút "Đặt lịch" ở Header/Hero/Bảng giá/Dịch vụ đều cuộn tới form; khi bấm từ một dịch vụ cụ thể thì form tự chọn sẵn dịch vụ đó.
 - Muốn gửi thêm thông báo ra ngoài (email, Google Sheets, Zalo OA...) → cập nhật `REQUIREMENTS.md` trước.

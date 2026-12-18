@@ -8,6 +8,7 @@ import { PhoneIcon, TrashIcon, ZaloIcon } from '@/components/ui/icons'
 import { BOOKING_VIEW_LABELS, BOOKING_VIEW_STATUSES, bookingStatusOptions, bookingViewStatus, toStoredStatus, type BookingViewStatus } from '@/lib/cms/booking-status'
 import { BOOKING_RETENTION_DAYS, type Booking, type BookingStatus } from '@/lib/cms/types'
 import { formatDateKey, formatDateTime } from '@/lib/time'
+import { buildXlsx } from '@/lib/xlsx'
 
 type StatusFilter = BookingViewStatus | 'all'
 
@@ -22,54 +23,48 @@ const STATUS_DOT: Record<BookingViewStatus, string> = {
 const formatPhone = (p: string) => `${p.slice(0, 4)} ${p.slice(4, 7)} ${p.slice(7)}`
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase()
 
-/**
- * Ô bảng xuất: bỏ tab / xuống dòng (là ký tự phân cột, phân dòng); ô bắt đầu bằng = + - @ thêm dấu ' để Excel
- * không chạy như công thức (khách tự gõ ghi chú).
- */
-function cell(v: string): string {
-  const flat = v.replace(/[\t\r\n]+/g, ' ').trim()
-  return /^[=+\-@]/.test(flat) ? `'${flat}` : flat
-}
+/** Ô bảng xuất: gộp xuống dòng / tab thành 1 khoảng trắng cho gọn */
+const cell = (v: string) => v.replace(/[\t\r\n]+/g, ' ').trim()
 
 /**
- * Xuất file .csv mở đúng bằng Excel ở MỌI cài đặt vùng (máy Việt Nam dùng dấu ";" phân cột, máy tiếng Anh dùng ","):
- * UTF-16LE có BOM + phân cột bằng TAB – Excel luôn đọc dạng "Unicode Text": đủ dấu tiếng Việt, mỗi trường một cột.
- * (UTF-8 + dấu phẩy chỉ tách cột khi máy đặt dấu phân cách là ",", nên trên máy VN cả dòng dồn vào cột A.)
+ * Xuất file Excel .xlsx (thay CSV từ 18/12): CSV không lưu được độ rộng cột nên Excel mở ra cột hẹp, chữ bị khuất,
+ * ngày hiện "#####". Mọi ô là chữ → giữ số 0 đầu SĐT, ghi chú bắt đầu bằng "=" không chạy như công thức.
  */
-function exportCsv(rows: Booking[], today: string) {
-  const head = ['Ngày hẹn', 'Giờ', 'Họ tên', 'Số điện thoại', 'Dịch vụ', 'Ghi chú', 'Trạng thái', 'Gửi lúc']
-  const lines = rows.map((b) =>
+function exportExcel(rows: Booking[], today: string) {
+  const blob = buildXlsx(
     [
+      { header: 'Ngày hẹn' },
+      { header: 'Giờ' },
+      { header: 'Họ tên', maxWidth: 32 },
+      { header: 'Số điện thoại' },
+      { header: 'Dịch vụ', maxWidth: 36 },
+      { header: 'Ghi chú', maxWidth: 50 },
+      { header: 'Trạng thái' },
+      { header: 'Gửi lúc' },
+    ],
+    rows.map((b) => [
       formatDateKey(b.date),
       b.time,
       cell(b.name),
-      // ="0765..." giữ số 0 đầu khi mở bằng Excel (SĐT đã kiểm tra chỉ gồm chữ số)
-      `="${b.phone}"`,
+      b.phone,
       cell(b.serviceName),
       cell(b.note),
       BOOKING_VIEW_LABELS[bookingViewStatus(b, today)],
       formatDateTime(b.createdAt),
-    ].join('\t'),
+    ]),
+    'Lịch hẹn',
   )
-  const text = '\uFEFF' + [head.join('\t'), ...lines].join('\r\n')
-  const buf = new Uint8Array(text.length * 2)
-  for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i)
-    buf[i * 2] = c & 0xff
-    buf[i * 2 + 1] = c >> 8
-  }
-  const blob = new Blob([buf], { type: 'text/csv;charset=utf-16le' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `lich-hen-${formatDateKey(today).replace(/\//g, '-')}.csv`
+  a.download = `lich-hen-${formatDateKey(today).replace(/\//g, '-')}.xlsx`
   a.click()
   URL.revokeObjectURL(url)
 }
 
 /**
  * Tab "Lịch hẹn" (REQUIREMENTS 7.4 – C6): lịch khách gửi từ form Đặt lịch.
- * Tìm theo tên / SĐT, lọc trạng thái + ngày hẹn, đổi trạng thái, xoá vào Thùng rác, xuất CSV.
+ * Tìm theo tên / SĐT, lọc trạng thái + ngày hẹn, đổi trạng thái, xoá vào Thùng rác, xuất Excel.
  */
 export default function BookingsPanel({
   bookings,
@@ -225,8 +220,8 @@ export default function BookingsPanel({
           <Button loading={busyId === '*'} onClick={onRefresh}>
             Tải lại
           </Button>
-          <Button type="primary" disabled={!rows.length} onClick={() => exportCsv(rows, today)}>
-            Xuất CSV ({rows.length})
+          <Button type="primary" disabled={!rows.length} onClick={() => exportExcel(rows, today)}>
+            Xuất Excel ({rows.length})
           </Button>
         </div>
       </div>

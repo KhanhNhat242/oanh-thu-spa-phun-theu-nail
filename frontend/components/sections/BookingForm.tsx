@@ -23,7 +23,16 @@ interface FormValues {
   note?: string
 }
 
-const PHONE_RE = /^0\d{9}$/
+/** SĐT di động Việt Nam: 10 số, đầu 03 / 05 / 07 / 08 / 09 (chặn 0000000000, số bàn 02…). Khớp backend (booking-rules.ts) */
+const PHONE_RE = /^0(3|5|7|8|9)[0-9]{8}$/
+const phoneError = (raw?: string): string | null => {
+  const v = (raw ?? '').replace(/\D/g, '')
+  if (!v) return null // để rule "bắt buộc" báo
+  if (!v.startsWith('0')) return 'Số điện thoại phải bắt đầu bằng số 0'
+  if (v.length < 10) return `Số điện thoại cần đủ 10 số (còn thiếu ${10 - v.length} số)`
+  if (!PHONE_RE.test(v)) return 'Vui lòng nhập số di động bắt đầu bằng 03, 05, 07, 08 hoặc 09'
+  return null
+}
 /** Họ tên: chỉ chữ cái (có dấu), khoảng trắng, dấu chấm / gạch nối / nháy đơn; ít nhất 2 chữ cái. Khớp backend (booking-rules.ts) */
 const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u
 const nameError = (raw?: string): string | null => {
@@ -195,14 +204,20 @@ function BookingFormClient() {
             name="phone"
             label="Số điện thoại (10 số)"
             hasFeedback
+            // Chỉ giữ chữ số, tối đa 10 số; dán "0901 234 567" / "+84 901 234 567" vẫn ra đúng 0901234567
+            normalize={(v?: string) => {
+              const d = (v ?? '').replace(/\D/g, '')
+              return (/^84\d{9}$/.test(d) ? `0${d.slice(2)}` : d).slice(0, 10)
+            }}
+            validateDebounce={300}
             rules={[
               { required: true, message: 'Vui lòng nhập số điện thoại' },
-              {
-                validator: (_, value?: string) => (!value || PHONE_RE.test(value.replace(/\s/g, '')) ? Promise.resolve() : Promise.reject(new Error('Số điện thoại gồm 10 số, bắt đầu bằng 0'))),
-              },
+              { validator: (_, value?: string) => (phoneError(value) ? Promise.reject(new Error(phoneError(value)!)) : Promise.resolve()) },
             ]}
           >
-            <Input placeholder="Ví dụ: 0901 234 567" inputMode="tel" autoComplete="tel" maxLength={13} />
+            {/* inputMode numeric → bàn phím số trên điện thoại. Không dùng maxLength (cắt mất số khi dán có khoảng trắng)
+                và pattern (bật cảnh báo tiếng Anh của trình duyệt) – normalize + validator ở trên đã lo */}
+            <Input placeholder="Ví dụ: 0901234567" type="tel" inputMode="numeric" autoComplete="tel-national" />
           </Form.Item>
         </div>
 
